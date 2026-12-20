@@ -349,6 +349,18 @@ button{-webkit-tap-highlight-color:transparent}
 }
 @media(prefers-reduced-motion:reduce){.start-signal .signal-wave i,.signal-foot b,.room:after{animation:none!important}.person-button,.person-arrow,.icon-btn{transition:none!important}}
 
+
+/* Real-time 3D world canvas and interaction */
+.world-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:none;cursor:grab;outline:none}
+.room.webgl-fallback-hidden{display:none!important}
+#sceneViewport .scene-bar{z-index:5}
+#sceneViewport .hotspots{z-index:8}
+#sceneViewport .scene-hint{z-index:9}
+#sceneViewport .interaction-panel{z-index:14}
+#sceneViewport .drawer-backdrop{z-index:16}
+#sceneViewport .drawer{z-index:17}
+#sceneViewport .toast{z-index:30}
+
 </style>
 </head>
 <body>
@@ -478,6 +490,7 @@ button{-webkit-tap-highlight-color:transparent}
  </section>
 </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -529,9 +542,216 @@ transmitter:'<div class="ceiling"></div><div class="air-duct"></div><div class="
 studio:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="sound-panel left"></div><div class="sound-panel right"></div><div class="studio-window"></div><div class="floor"></div><div class="script-desk"></div><div class="mic-stand"></div><div class="mic-base"></div><div class="script-paper"></div><div class="room-stamp" style="right:8%;top:28%">STUDIO B / ON AIR</div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>',
 hall:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="floor"></div><div class="hall-door one"></div><div class="hall-door two"></div><div class="noticeboard"></div><div class="access-panel"></div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>'
 };
+
+/* Realtime Three.js environment. The CSS room art remains the graceful fallback. */
+function create3DWorld(){
+if(!window.THREE||!window.THREE.WebGLRenderer)return null;
+var T=window.THREE,viewport=document.getElementById("sceneViewport"),canvas=document.createElement("canvas");
+canvas.className="world-canvas";canvas.setAttribute("aria-label","Interactive three-dimensional WREN Radio environment");viewport.insertBefore(canvas,viewport.firstChild);
+var renderer,scene,camera,roomGroup=null,roomId=null,lastTime=0;
+try{
+renderer=new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));renderer.setSize(viewport.clientWidth||960,viewport.clientHeight||640,false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+}catch(error){if(canvas.parentNode)canvas.parentNode.removeChild(canvas);return null}
+scene=new T.Scene();scene.background=new T.Color(0x111a19);scene.fog=new T.FogExp2(0x111a19,.022);
+camera=new T.PerspectiveCamera(47,1,.08,70);camera.position.set(0,3.9,10.7);camera.lookAt(0,2.1,-.8);
+var raycaster=new T.Raycaster(),pointer=new T.Vector2(),hotspotRoots={},reels=[],rainDrops=[],lamps=[],frequencyCanvas=null,frequencyTexture=null,signalLamp=null;
+var desiredCamera=new T.Vector3(0,3.9,10.7),desiredLook=new T.Vector3(0,2.1,-.8),baseCamera=new T.Vector3(0,3.9,10.7),baseLook=new T.Vector3(0,2.1,-.8);
+var yaw=0,pitch=0,zoom=0,dragging=false,dragMoved=false,dragStart={x:0,y:0},lastPointer={x:0,y:0},hovered=null,focused=false;
+function texture(kind,rx,ry){
+var c=document.createElement("canvas");c.width=512;c.height=512;var ctx=c.getContext("2d");if(!ctx)return null;
+var data=ctx.createImageData(512,512),seed=kind==="wood"?9127:kind==="metal"?3811:1789;
+for(var i=0;i<data.data.length;i+=4){seed=(seed*1664525+1013904223)>>>0;var n=((seed>>>24)&31)-15;var base=kind==="wood"?[91,65,43]:kind==="metal"?[74,82,75]:[112,120,105];data.data[i]=Math.max(0,Math.min(255,base[0]+n));data.data[i+1]=Math.max(0,Math.min(255,base[1]+n));data.data[i+2]=Math.max(0,Math.min(255,base[2]+n));data.data[i+3]=255}
+ctx.putImageData(data,0,0);
+if(kind==="wood"){for(var w=0;w<95;w++){var yy=(w*47)%512;ctx.strokeStyle=w%4===0?"rgba(18,12,8,.22)":"rgba(220,177,119,.08)";ctx.lineWidth=w%9===0?2:1;ctx.beginPath();ctx.moveTo(0,yy);ctx.bezierCurveTo(120,yy-5,260,yy+7,512,yy-2);ctx.stroke()}}
+else if(kind==="plaster"){for(var p=0;p<120;p++){var px=(p*83)%512,py=(p*137)%512;ctx.strokeStyle="rgba(22,31,24,"+(p%4===0?".12":".045")+")";ctx.lineWidth=p%7===0?2:1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+8+(p%17),py+(p%11)-5);ctx.stroke()}}
+else{for(var m=0;m<70;m++){var my=(m*73)%512;ctx.fillStyle="rgba(220,229,205,"+(m%3===0?".12":".045")+")";ctx.fillRect((m*97)%512,my,18+(m%25),1)}}
+var tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.wrapS=T.RepeatWrapping;tx.wrapT=T.RepeatWrapping;tx.repeat.set(rx||1,ry||1);tx.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tx
+}
+var wallTexture=texture("plaster",3,2),woodTexture=texture("wood",3,2),metalTexture=texture("metal",2,1);
+function material(color,opts){opts=opts||{};return new T.MeshStandardMaterial({color:color,map:opts.map||null,roughness:opts.roughness===undefined?0.75:opts.roughness,metalness:opts.metalness||0,emissive:opts.emissive||0x000000,emissiveIntensity:opts.emissiveIntensity||0,transparent:!!opts.transparent,opacity:opts.opacity===undefined?1:opts.opacity,side:opts.side||T.FrontSide})}
+var mats={
+wall:material(0xc0c1a8,{map:wallTexture,roughness:.97}),wallDark:material(0x485448,{map:wallTexture,roughness:.95}),
+floor:material(0x9b7854,{map:woodTexture,roughness:.88}),wood:material(0x6b4c32,{map:woodTexture,roughness:.83}),
+woodDark:material(0x30271e,{roughness:.9}),trim:material(0x292d26,{roughness:.78}),
+metal:material(0x626b61,{map:metalTexture,roughness:.47,metalness:.6}),darkMetal:material(0x171e1a,{roughness:.55,metalness:.55}),
+black:material(0x090e0c,{roughness:.65,metalness:.2}),brass:material(0xa58a5d,{roughness:.38,metalness:.7}),
+paper:material(0xe4d9bd,{roughness:.96}),glass:material(0x30454d,{roughness:.18,metalness:.25,transparent:true,opacity:.35,side:T.DoubleSide}),
+screen:material(0x15251d,{roughness:.3,emissive:0x274b32,emissiveIntensity:.75}),
+red:material(0x651e18,{roughness:.42,emissive:0x8c2119,emissiveIntensity:1.2}),
+green:material(0x536d48,{roughness:.42,emissive:0x4c883e,emissiveIntensity:1.2}),
+rain:material(0x9eb7bc,{roughness:.3,transparent:true,opacity:.34}),
+dust:new T.PointsMaterial({color:0xc9bd9b,size:.024,transparent:true,opacity:.34,depthWrite:false})
+};
+var sharedMaterials=Object.keys(mats).map(function(k){return mats[k]});
+var whiteLight=new T.HemisphereLight(0xb7c6c3,0x172017,1.42);scene.add(whiteLight);
+var moonLight=new T.DirectionalLight(0xadc2c8,1.5);moonLight.position.set(-4,8,5);moonLight.castShadow=true;moonLight.shadow.mapSize.set(1024,1024);moonLight.shadow.camera.near=.5;moonLight.shadow.camera.far=28;moonLight.shadow.camera.left=-9;moonLight.shadow.camera.right=9;moonLight.shadow.camera.top=9;moonLight.shadow.camera.bottom=-9;moonLight.shadow.bias=-.0002;scene.add(moonLight);
+var lampLight=new T.PointLight(0xffc982,4.2,13,2);lampLight.position.set(-4,3.2,1);lampLight.castShadow=true;scene.add(lampLight);lamps.push({light:lampLight,base:4.2,speed:1.7});
+var fillLight=new T.PointLight(0x9eb7a2,1.25,12,2);fillLight.position.set(4,3,-2);scene.add(fillLight);
+function box(parent,w,h,d,x,y,z,mat,name){var mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);mesh.name=name||"";mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function plane(parent,w,h,x,y,z,mat,rotX){var mesh=new T.Mesh(new T.PlaneGeometry(w,h),mat);mesh.position.set(x,y,z);if(rotX!==undefined)mesh.rotation.x=rotX;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function cylinder(parent,r1,r2,h,x,y,z,mat,segments,faceCamera){var mesh=new T.Mesh(new T.CylinderGeometry(r1,r2,h,segments||24),mat);mesh.position.set(x,y,z);if(faceCamera)mesh.rotation.x=Math.PI/2;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function hotspot(id,x,y,z){var g=new T.Group();g.position.set(x,y,z);g.userData.hotspotId=id;hotspotRoots[id]=g;roomGroup.add(g);return g}
+function addWindow(){
+var wx=-1.6,wy=3.7,wz=-5.22,ww=5.1,wh=2.65;
+box(roomGroup,ww+.35,wh+.35,.12,wx,wy,wz-.14,mats.darkMetal,"window surround");
+box(roomGroup,ww,wh,.06,wx,wy,wz-.2,material(0x101b23,{roughness:.9}),"night beyond glass");
+for(var i=0;i<13;i++){var bx=wx-ww/2+.24+i*.39,bh=.55+(i*37%15)/10;box(roomGroup,.27,bh,.09,bx,wy-wh/2+bh/2,wz-.27,material(i%3===0?0x19262b:0x111d22,{roughness:1}),"night skyline")}
+var moon=new T.Mesh(new T.SphereGeometry(.28,24,16),material(0xc8d4cb,{roughness:.3,emissive:0x788d81,emissiveIntensity:.35}));moon.position.set(wx+1.65,wy+.7,wz-.31);roomGroup.add(moon);
+plane(roomGroup,ww,wh,wx,wy,wz-.08,mats.glass,0);
+var frame=material(0x1b241e,{roughness:.58,metalness:.55});
+box(roomGroup,ww+.2,.13,.16,wx,wy+wh/2,wz+.02,frame);box(roomGroup,ww+.2,.13,.16,wx,wy-wh/2,wz+.02,frame);
+box(roomGroup,.13,wh,.16,wx-ww/2,wy,wz+.02,frame);box(roomGroup,.13,wh,.16,wx+ww/2,wy,wz+.02,frame);
+box(roomGroup,.07,wh,.18,wx,wy,wz+.02,frame);
+for(var r=0;r<62;r++){var drop=box(roomGroup,.012,.12+(r%4)*.045,.009,wx-ww/2+.15+(r*29%480)/480*ww,wy-wh/2+(r*41%250)/250*wh,wz+.07,mats.rain,"rain streak");rainDrops.push({mesh:drop,baseY:drop.position.y,range:wh})}
+box(roomGroup,ww+.35,.12,.28,wx,wy-wh/2-.07,wz+.05,mats.woodDark);
+}
+function addBase(id){
+var floor=new T.Mesh(new T.PlaneGeometry(13,11),mats.floor);floor.rotation.x=-Math.PI/2;floor.position.set(0,.01,0);floor.receiveShadow=true;roomGroup.add(floor);
+var back=new T.Mesh(new T.PlaneGeometry(13,6.5),mats.wall);back.position.set(0,3.25,-5.5);back.receiveShadow=true;roomGroup.add(back);
+var left=new T.Mesh(new T.PlaneGeometry(11,6.5),mats.wallDark);left.position.set(-6.5,3.25,0);left.rotation.y=Math.PI/2;roomGroup.add(left);
+var right=new T.Mesh(new T.PlaneGeometry(11,6.5),mats.wallDark);right.position.set(6.5,3.25,0);right.rotation.y=-Math.PI/2;roomGroup.add(right);
+var ceiling=new T.Mesh(new T.PlaneGeometry(13,11),material(0x353c32,{roughness:.94}));ceiling.rotation.x=Math.PI/2;ceiling.position.y=6.5;roomGroup.add(ceiling);
+box(roomGroup,13,.18,.18,0,.2,-5.37,mats.trim);box(roomGroup,13,.11,.14,0,1.05,-5.35,mats.woodDark);
+for(var p=-5;p<=5;p+=1.25)if(!((id==="control"||id==="studio")&&p>-4.1&&p<1.0))box(roomGroup,.045,4.9,.05,p,3.1,-5.34,mats.trim);
+box(roomGroup,13,.1,.16,0,6.23,-5.34,mats.trim);
+for(var n=-1;n<=1;n++){box(roomGroup,1.9,.08,.28,n*3,6.3,-1.9,mats.metal);box(roomGroup,1.55,.025,.17,n*3,6.24,-1.9,material(0xdacb9d,{emissive:0x756b48,emissiveIntensity:.35}))}
+if(id==="control"||id==="studio")addWindow();
+}
+function addDoor(id,x,z,rotationY){
+var g=hotspot(id,x,1.65,z);if(rotationY)g.rotation.y=rotationY;
+box(g,1.6,3.65,.25,0,.18,0,mats.trim,"door frame");box(g,1.34,3.38,.13,0,.18,.14,mats.woodDark,"painted door");box(g,1.08,2.95,.05,0,.18,.22,mats.wood,"door inset");box(g,.84,.06,.035,0,1.02,.26,mats.trim);
+cylinder(g,.065,.065,.09,.48,.12,.32,mats.brass,16,true);box(g,.6,.2,.04,0,1.38,.29,mats.darkMetal);return g
+}
+function addDesk(parent,x,z,w,d,y){
+var g=new T.Group();g.position.set(x,0,z);parent.add(g);
+box(g,w,.16,d,0,y,0,mats.wood,"solid timber worktop");box(g,w,.08,d+.05,0,y-.12,0,mats.woodDark,"desk apron");
+for(var side of [-1,1])for(var front of [-1,1])box(g,.2,y-.12,.2,side*(w/2-.32),(y-.12)/2,front*(d/2-.18),mats.woodDark,"desk leg");
+return g
+}
+function addLamp(parent,x,y,z){
+var g=new T.Group();g.position.set(x,y,z);parent.add(g);cylinder(g,.2,.2,.08,0,.04,0,mats.darkMetal,20,false);
+cylinder(g,.035,.035,.95,0,.53,0,mats.metal,12,false).rotation.z=-.16;
+var shade=new T.Mesh(new T.CylinderGeometry(.18,.38,.35,24,1,true),mats.brass);shade.position.set(-.12,1.02,0);shade.rotation.z=.1;g.add(shade);
+var bulb=new T.Mesh(new T.SphereGeometry(.11,12,10),material(0xffe6b1,{emissive:0xffc56e,emissiveIntensity:2}));bulb.position.set(-.12,.86,0);g.add(bulb);
+var light=new T.PointLight(0xffc57d,2.5,6,2);light.position.set(-.12,.82,.05);g.add(light);lamps.push({light:light,base:2.5,speed:2.9});
+}
+function addDocument(id,x,z,label,tilt){
+var g=hotspot(id,x,1.55,z);g.rotation.y=tilt||0;g.rotation.x=-.02;box(g,.9,.045,.72,0,0,0,mats.paper,"paper document");box(g,.9,.025,.05,0,.035,-.31,mats.brass,"document clip");
+for(var line=0;line<7;line++)box(g,.67,.006,.008,-.02,.029,.18-line*.075,mats.trim,"printed line").castShadow=false;
+box(g,.18,.008,.18,.28,.034,-.14,material(0x8f4e3b,{roughness:1}),"archive stamp").rotation.y=.18;return g
+}
+function addClock(){
+var g=hotspot("clock",4.45,4.35,-5.05);cylinder(g,.47,.47,.16,0,0,0,mats.darkMetal,40,true);cylinder(g,.39,.39,.04,0,0,.1,mats.paper,40,true);
+for(var i=0;i<12;i++){var a=i*Math.PI/6;var tick=box(g,.025,i%3===0?.12:.07,.012,Math.sin(a)*.3,Math.cos(a)*.3,.13,mats.trim);tick.rotation.z=-a}
+var hand=box(g,.025,.27,.018,0,.12,.15,mats.trim);hand.rotation.z=-.2;var minute=box(g,.025,.34,.02,.08,.03,.16,mats.trim);minute.rotation.z=1.25;cylinder(g,.05,.05,.04,0,0,.17,mats.brass,16,true);
+}
+function addSpeaker(x,y,z){var g=hotspot("speaker",x,y,z);box(g,.8,1.35,.35,0,0,0,mats.darkMetal,"monitor cabinet");cylinder(g,.25,.25,.06,0,.12,.21,mats.metal,32,true);cylinder(g,.18,.18,.07,0,.12,.25,mats.black,32,true);cylinder(g,.095,.095,.075,0,-.35,.22,mats.metal,24,true);cylinder(g,.055,.055,.08,0,-.35,.26,mats.black,20,true)}
+function drawFrequency(){
+if(!frequencyCanvas||!frequencyTexture)return;var c=frequencyCanvas,ctx=c.getContext("2d");ctx.fillStyle="#101d15";ctx.fillRect(0,0,c.width,c.height);
+ctx.fillStyle="#a9c49b";ctx.font="bold 30px monospace";ctx.fillText("WREN / RX-04",14,29);ctx.fillStyle="#d4e5bb";ctx.font="bold 62px monospace";ctx.fillText((window.__afterdarkFrequency||90).toFixed(1),15,95);
+ctx.fillStyle="#7d9a77";ctx.font="17px monospace";ctx.fillText("MHz  ·  ANALOG",207,95);
+for(var i=0;i<24;i++){ctx.fillStyle=i<((window.__afterdarkFrequency||90)-88)*1.6?"#a8c98c":"#304735";ctx.fillRect(15+i*11,109,7,7)}
+frequencyTexture.needsUpdate=true
+}
+function buildControl(){
+addDoor("doorStudio",5.2,-5.12,-.05);addClock();addSpeaker(-5.1,3.25,-5.12);
+var desk=addDesk(roomGroup,0,-.5,9.4,1.8,1.48);addLamp(desk,-4.0,1.5,.15);addDocument("log",-3.7,-.47,"ENGINEERING LOG",-0.12);
+var console=hotspot("console",0,1.55,-.56);box(console,3.9,.2,1.16,0,0,0,mats.darkMetal,"analogue mixing console");box(console,3.62,.045,.9,0,.125,0,mats.metal,"mixing console face");
+for(var f=0;f<10;f++){var x=-1.55+f*.34;cylinder(console,.085,.085,.075,x,.19,-.27,mats.brass,16,false);box(console,.025,.018,.4,x,.19,.25,mats.black);box(console,.13,.055,.07,x,.23,.22,mats.paper)}
+for(var k=0;k<8;k++)box(console,.055,.025,.1,-1.48+k*.42,.2,.62,mats.screen);
+frequencyCanvas=document.createElement("canvas");frequencyCanvas.width=340;frequencyCanvas.height=130;frequencyTexture=new T.CanvasTexture(frequencyCanvas);frequencyTexture.colorSpace=T.SRGBColorSpace;
+var screenMat=new T.MeshBasicMaterial({map:frequencyTexture,side:T.DoubleSide});var screen=plane(console,.82,.33,.15,.31,-.44,screenMat,0);screen.rotation.x=-.42;drawFrequency();
+signalLamp=box(console,.15,.075,.08,1.52,.23,.55,mats.red,"signal lock lamp");
+var tape=hotspot("tape",3.5,1.57,-.55);box(tape,1.4,.22,.9,0,0,0,mats.darkMetal,"reel-to-reel deck");box(tape,1.24,.08,.68,0,.13,0,mats.metal,"deck face");
+for(var r=0;r<2;r++){var reel=cylinder(tape,.34,.34,.075,r===0?-.38:.38,.39,-.07,mats.brass,36,true);cylinder(tape,.25,.25,.08,r===0?-.38:.38,.39,-.01,mats.darkMetal,36,true);cylinder(tape,.045,.045,.1,r===0?-.38:.38,.39,.04,mats.paper,18,true);reels.push(reel)}
+box(tape,.55,.09,.045,0,.2,.4,mats.black);var phone=hotspot("phone",1.35,1.56,.3);box(phone,.5,.13,.5,0,0,0,mats.black);box(phone,.38,.12,.08,0,.14,-.11,mats.metal);
+}
+function buildStudio(){
+addDoor("doorHall",5.2,-5.12,-.05);addSpeaker(-5.1,3.2,-5.12);addDesk(roomGroup,0,-.8,8.5,1.75,1.42);
+addDocument("memo",-3.3,-.74,"CLOSING MEMO",.08);addDocument("schedule",3.15,-.74,"RUNNING ORDER",-.06);
+var mic=hotspot("mic",0,1.85,.15);cylinder(mic,.4,.4,.1,0,.04,0,mats.darkMetal,28,false);cylinder(mic,.055,.055,1.45,0,.78,0,mats.metal,16,false);
+var arm=box(mic,.045,.045,.85,.18,1.48,0,mats.metal);arm.rotation.z=-.36;cylinder(mic,.14,.14,.42,.48,1.55,.08,mats.darkMetal,20,false).rotation.z=-.3;
+var windscreen=new T.Mesh(new T.SphereGeometry(.19,20,16),mats.black);windscreen.position.set(.56,1.57,.08);mic.add(windscreen);
+box(roomGroup,5.6,2.35,.1,0,3.7,-5.16,mats.glass,"studio double glazing");box(roomGroup,5.85,.13,.2,0,4.91,-5.05,mats.darkMetal);box(roomGroup,5.85,.13,.2,0,2.49,-5.05,mats.darkMetal);
+for(var j=-1;j<=1;j++)box(roomGroup,.11,2.45,.2,j*2.8,3.7,-5.05,mats.darkMetal);
+box(roomGroup,1.25,.36,.25,3.6,5.2,-4.95,mats.red,"ON AIR light");var redLight=new T.PointLight(0xff3f27,1.3,5);redLight.position.set(3.6,5.05,-4.3);roomGroup.add(redLight);
+}
+function buildHall(){
+for(var d=0;d<3;d++){box(roomGroup,.08,6.2,.08,-6.15+d*6.15,3.1,0,mats.trim);box(roomGroup,.08,6.2,.08,-6.15+d*6.15,3.1,-5.25,mats.trim)}
+var board=hotspot("notice",0,3.15,-5.15);box(board,2.65,2.0,.22,0,0,0,mats.woodDark);box(board,2.35,1.68,.04,0,0,.14,material(0x665a40,{roughness:.98}));
+for(var i=0;i<5;i++)box(board,1.82,.018,.02,0,.48-i*.23,.18,mats.paper);for(var p=0;p<3;p++)cylinder(board,.035,.035,.04,-.85+p*.85,.68,.2,mats.brass,12,true);
+addDoor("doorTx",-5.1,-2.5,Math.PI/2);addDoor("doorBack",5.1,-2.5,-Math.PI/2);
+var reader=hotspot("access",4.45,2.4,-5.08);box(reader,.62,1.0,.16,0,0,0,mats.darkMetal);box(reader,.42,.53,.04,0,.12,.11,mats.screen);box(reader,.18,.06,.035,0,-.35,.12,mats.brass);cylinder(reader,.045,.045,.05,0,.32,.14,mats.green,12,true);
+for(var l=0;l<3;l++){var light=box(roomGroup,.8,.04,.16,-2+l*2,5.9,-1.8,mats.paper);light.material=material(0xd8d0b1,{emissive:0x837b5d,emissiveIntensity:.7})}
+}
+function buildTransmitter(){
+addDoor("doorReturn",5.1,-5.12,-.05);
+var rack=hotspot("rack",0,2.85,-4.82);box(rack,3.4,5.15,.85,0,0,0,mats.darkMetal,"transmitter equipment rack");box(rack,3.1,4.9,.1,0,0,.48,mats.metal);
+for(var i=0;i<6;i++){var y=2.05-i*.79;box(rack,2.75,.57,.28,0,y,.57,mats.darkMetal,"rack unit");box(rack,2.35,.04,.04,0,y+.13,.74,mats.metal);box(rack,.47,.23,.035,-.87,y-.08,.76,mats.black);for(var q=0;q<4;q++)cylinder(rack,.045,.045,.03,.55+q*.17,y,.76,q===0?mats.green:mats.brass,12,true)}
+box(rack,.035,4.85,.05,-1.55,0,.61,mats.brass);box(rack,.035,4.85,.05,1.55,0,.61,mats.brass);
+var panel=hotspot("reader",4.35,2.4,-4.95);box(panel,.85,1.25,.2,0,0,0,mats.darkMetal);box(panel,.6,.52,.04,0,.25,.13,mats.screen);cylinder(panel,.07,.07,.04,0,-.36,.15,mats.green,16,true);
+var clip=addDocument("maintenance",-4.1,-.4,"MV-04 / SERVICE REQUEST",.08);clip.scale.set(1.05,1.2,1.05);box(roomGroup,5,.11,.15,0,.16,-5.3,mats.trim);
+}
+function buildRoom(id){
+roomGroup=new T.Group();roomGroup.name="WREN / "+id.toUpperCase();scene.add(roomGroup);hotspotRoots={};reels=[];rainDrops=[];lamps=[];signalLamp=null;
+lampLight.position.set(-4,3.2,1);fillLight.position.set(4,3,-2);addBase(id);
+if(id==="control")buildControl();else if(id==="studio")buildStudio();else if(id==="hall")buildHall();else buildTransmitter();
+var dustCount=180,positions=new Float32Array(dustCount*3);
+for(var p=0;p<dustCount;p++){positions[p*3]=(Math.random()-.5)*11;positions[p*3+1]=.35+Math.random()*5.4;positions[p*3+2]=(Math.random()-.5)*9}
+var dustGeo=new T.BufferGeometry();dustGeo.setAttribute("position",new T.BufferAttribute(positions,3));
+var dust=new T.Points(dustGeo,mats.dust);dust.name="floating dust";roomGroup.add(dust);roomGroup.userData.dust=dust;
+}
+function findHotspot(object){while(object){if(object.userData&&object.userData.hotspotId)return object.userData.hotspotId;object=object.parent}return null}
+function intersections(event){var rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);return roomGroup?raycaster.intersectObjects(roomGroup.children,true):[]}
+function setHover(id){
+if(hovered===id)return;
+if(hovered&&hotspotRoots[hovered])hotspotRoots[hovered].traverse(function(obj){var list=Array.isArray(obj.material)?obj.material:[obj.material];list.forEach(function(m){if(m&&m.userData&&m.userData.savedEmissive){m.emissive.copy(m.userData.savedEmissive);m.emissiveIntensity=m.userData.savedIntensity;delete m.userData.savedEmissive}})});
+hovered=id;
+if(id&&hotspotRoots[id])hotspotRoots[id].traverse(function(obj){var list=Array.isArray(obj.material)?obj.material:[obj.material];list.forEach(function(m){if(m&&m.emissive&&!m.userData.savedEmissive){m.userData.savedEmissive=m.emissive.clone();m.userData.savedIntensity=m.emissiveIntensity;m.emissive.setHex(0x9a6b2b);m.emissiveIntensity=.42}})});
+canvas.style.cursor=id?"pointer":(dragging?"grabbing":"grab");
+}
+function setFrequency(value){window.__afterdarkFrequency=value;drawFrequency()}
+function setSignalLocked(ok){if(signalLamp){signalLamp.material=ok?mats.green:mats.red;signalLamp.material.emissiveIntensity=ok?2:1.2}}
+function resize(){var w=viewport.clientWidth||1,h=viewport.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+canvas.addEventListener("pointerdown",function(e){if(e.button!==undefined&&e.button!==0)return;dragging=true;dragMoved=false;dragStart={x:e.clientX,y:e.clientY};lastPointer={x:e.clientX,y:e.clientY};canvas.style.cursor="grabbing";if(canvas.setPointerCapture)try{canvas.setPointerCapture(e.pointerId)}catch(error){}});
+canvas.addEventListener("pointermove",function(e){
+if(dragging){var dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;if(Math.abs(e.clientX-dragStart.x)+Math.abs(e.clientY-dragStart.y)>5)dragMoved=true;yaw=Math.max(-.55,Math.min(.55,yaw-dx*.0032));pitch=Math.max(-.24,Math.min(.24,pitch+dy*.0022));lastPointer={x:e.clientX,y:e.clientY};return}
+var hits=intersections(e),id=null;for(var i=0;i<hits.length;i++){id=findHotspot(hits[i].object);if(id)break}setHover(id);
+});
+canvas.addEventListener("pointerup",function(e){var wasDragging=dragging;dragging=false;canvas.style.cursor=hovered?"pointer":"grab";if(!wasDragging||dragMoved)return;
+var hits=intersections(e);for(var i=0;i<hits.length;i++){var id=findHotspot(hits[i].object);if(!id)continue;var h=(rooms[roomId].hotspots||[]).find(function(item){return item.id===id});if(h){interact(h);break}}
+});
+canvas.addEventListener("pointercancel",function(){dragging=false;canvas.style.cursor="grab"});
+canvas.addEventListener("pointerleave",function(){if(!dragging)setHover(null)});
+canvas.addEventListener("wheel",function(e){e.preventDefault();zoom=Math.max(-1.5,Math.min(2.2,zoom+e.deltaY*.004));},{passive:false});
+window.addEventListener("resize",resize);
+function setRoom(id){
+if(roomId===id)return;
+if(roomGroup){scene.remove(roomGroup);roomGroup.traverse(function(obj){if(obj.geometry)obj.geometry.dispose();if(obj.material&&sharedMaterials.indexOf(obj.material)<0){if(Array.isArray(obj.material))obj.material.forEach(function(m){if(m)m.dispose()});else obj.material.dispose()}})}
+roomId=id;buildRoom(id);baseCamera.set(0,3.9,10.7);baseLook.set(0,2.1,-.8);desiredCamera.copy(baseCamera);desiredLook.copy(baseLook);yaw=0;pitch=0;zoom=0;focused=false;setHover(null);resize();
+}
+function inspect(id){var target=hotspotRoots[id];if(!target)return;var p=new T.Vector3();target.getWorldPosition(p);desiredLook.copy(p);desiredCamera.set(p.x,p.y+1.2,p.z+3.25);focused=true}
+function clearFocus(){focused=false;desiredCamera.set(baseCamera.x,baseCamera.y,baseCamera.z+zoom);desiredLook.set(baseLook.x,baseLook.y,baseLook.z);setHover(null)}
+function frame(now){
+requestAnimationFrame(frame);var dt=Math.min(.05,(now-lastTime)/1000||.016);lastTime=now;var t=now*.001;
+if(!document.hidden){for(var i=0;i<reels.length;i++)reels[i].rotation.z+=dt*(i%2===0?1.7:-1.55);
+for(var r=0;r<rainDrops.length;r++){var rd=rainDrops[r];rd.mesh.position.y-=dt*(.65+(r%5)*.11);if(rd.mesh.position.y<rd.baseY-rd.range)rd.mesh.position.y=rd.baseY+rd.range*.25}
+for(var l=0;l<lamps.length;l++)lamps[l].light.intensity=lamps[l].base*(.96+Math.sin(t*lamps[l].speed+l)*.025);
+var dust=roomGroup.userData.dust;if(dust){var a=dust.geometry.attributes.position;for(var d=1;d<a.count;d++){var y=a.getY(d)+dt*(.025+(d%5)*.008);if(y>6)y=.2;a.setY(d,y)}a.needsUpdate=true}
+var freeCamera=new T.Vector3(baseCamera.x+Math.sin(yaw)*2.8,baseCamera.y+pitch*2,baseCamera.z+zoom);
+var freeLook=new T.Vector3(baseLook.x+Math.sin(yaw)*3.1,baseLook.y+pitch*2.4,baseLook.z);
+if(!focused){desiredCamera.copy(freeCamera);desiredLook.copy(freeLook)}
+camera.position.lerp(desiredCamera,.075);camera.lookAt(desiredLook);renderer.render(scene,camera)}
+}
+setRoom("control");renderer.render(scene,camera);requestAnimationFrame(frame);
+return{setRoom:setRoom,inspect:inspect,clearFocus:clearFocus,setFrequency:setFrequency,setSignalLocked:setSignalLocked,renderer:renderer,canvas:canvas};
+}
+
 function fresh(){return{room:"control",collected:[],connections:[],completed:false,notes:"",frequency:90.0,visited:["control"],clues:[],hints:0,started:false,tutorialActive:false,tutorialCompleted:false,tutorialStep:0,soundEnabled:true}}
 function load(){try{var s=JSON.parse(localStorage.getItem(STORE)||"null");if(!s||!Array.isArray(s.collected))return fresh();var saved=Object.assign(fresh(),s);saved.started=s.started===true||saved.collected.length>0||saved.completed||saved.visited.length>1;return saved}catch(e){return fresh()}}
-var state=load(),selected=[],currentHotspot=null,pause=false,audioContext=null,audioMaster=null,audioReady=false;
+var state=load(),selected=[],currentHotspot=null,pause=false,audioContext=null,audioMaster=null,audioReady=false,gameWorld=null;
 var tutorialSteps=[
 {title:"Welcome to WREN Radio",text:"This is a point-and-click investigation. There is no timer and no one is waiting for you to hurry. Look closely, read carefully and build your own explanation.",mode:"next",label:"SHOW ME AROUND →"},
 {title:"Look for the amber markers",text:"The small pulsing circles mark objects you can inspect. Start with the paper logbook on the desk. Move your pointer over a marker to see its label, then click it.",mode:"wait",target:"log",label:"WAITING FOR THE LOGBOOK"},
@@ -543,14 +763,14 @@ var tutorialSteps=[
 ];
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){notify("Progress could not be saved in this browser.")}renderHUD()}
 function notify(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(function(){t.classList.remove("show")},2400)}
-function renderRoom(){var room=rooms[state.room];document.getElementById("sceneViewport").dataset.room=state.room;document.getElementById("roomArt").className="room room-"+state.room;document.getElementById("roomArt").innerHTML=sceneMarkup[state.room];document.getElementById("sceneEyebrow").textContent=room.eyebrow;document.getElementById("sceneName").textContent=room.name;document.getElementById("sceneCoord").innerHTML=room.coord;var layer=document.getElementById("hotspots");layer.innerHTML="";room.hotspots.forEach(function(h){var b=document.createElement("button");b.className="hotspot"+(h.type==="door"?" door-hotspot":"");b.style.left=h.x+"%";b.style.top=h.y+"%";b.setAttribute("aria-label","Inspect "+h.label);b.dataset.hotspotId=h.id;b.innerHTML=h.icon+'<span class="hotspot-label">'+h.label+'</span>';b.addEventListener("click",function(){interact(h)});layer.appendChild(b)});var hint=document.getElementById("sceneHint");hint.classList.remove("fade");hint.textContent=state.room==="control"?"CLICK THE OBJECTS TO INVESTIGATE · THE DOOR LEADS TO STUDIO":state.room==="studio"?"EXAMINE THE STUDIO · THE CORRIDOR IS TO THE RIGHT":state.room==="hall"?"CHECK THE ACCESS PANEL · TWO DOORS LEAD TO OTHER ROOMS":"THE TRANSMITTER IS STILL POWERED · CHECK THE CLIPBOARD";setTimeout(function(){hint.classList.add("fade")},5500);renderHUD()}
+function renderRoom(){var room=rooms[state.room];document.getElementById("sceneViewport").dataset.room=state.room;document.getElementById("roomArt").className="room room-"+state.room;document.getElementById("roomArt").innerHTML=sceneMarkup[state.room];if(gameWorld){gameWorld.setRoom(state.room);document.getElementById("roomArt").classList.add("webgl-fallback-hidden");}document.getElementById("sceneEyebrow").textContent=room.eyebrow;document.getElementById("sceneName").textContent=room.name;document.getElementById("sceneCoord").innerHTML=room.coord;var layer=document.getElementById("hotspots");layer.innerHTML="";room.hotspots.forEach(function(h){var b=document.createElement("button");b.className="hotspot"+(h.type==="door"?" door-hotspot":"");b.style.left=h.x+"%";b.style.top=h.y+"%";b.setAttribute("aria-label","Inspect "+h.label);b.dataset.hotspotId=h.id;b.innerHTML=h.icon+'<span class="hotspot-label">'+h.label+'</span>';b.addEventListener("click",function(){interact(h)});layer.appendChild(b)});var hint=document.getElementById("sceneHint");hint.classList.remove("fade");hint.textContent=state.room==="control"?"CLICK THE OBJECTS TO INVESTIGATE · THE DOOR LEADS TO STUDIO":state.room==="studio"?"EXAMINE THE STUDIO · THE CORRIDOR IS TO THE RIGHT":state.room==="hall"?"CHECK THE ACCESS PANEL · TWO DOORS LEAD TO OTHER ROOMS":"THE TRANSMITTER IS STILL POWERED · CHECK THE CLIPBOARD";setTimeout(function(){hint.classList.add("fade")},5500);renderHUD()}
 function gotoRoom(id){if(!rooms[id]||id===state.room)return;var viewport=document.getElementById("sceneViewport");viewport.classList.add("scene-changing");playFx("door");closePanel();closeDrawer();state.room=id;if(!state.visited.includes(id))state.visited.push(id);save();setTimeout(function(){renderRoom();viewport.classList.remove("scene-changing");},210);addClue("Entered "+rooms[id].name+".");if(state.tutorialActive&&state.tutorialStep===4&&id==="studio")setTutorialStep(5)}
 function addClue(text){state.clues.unshift(text);state.clues=state.clues.slice(0,5);var el=document.getElementById("clueLog");el.innerHTML=state.clues.map(function(x){return"<p>"+esc(x)+"</p>"}).join("");save()}
-function interact(h){currentHotspot=h;playFx("click");if(state.tutorialActive&&state.tutorialStep===1&&h.id==="log")setTutorialStep(2);if(h.type==="door"){gotoRoom(h.to);return}if(h.type==="evidence"){var ev=evidence.find(function(x){return x.id===(h.evidence||h.id)});if(ev)openEvidence(ev);return}if(h.type==="tuner"){openTuner();return}openPanel("OBJECT INSPECTION",'<div class="panel-stamp">'+rooms[state.room].name.toUpperCase()+' / FIELD OBSERVATION</div><h2>'+esc(h.title)+'</h2><p>'+esc(h.text)+'</p><div class="panel-paperline"></div><p style="font-family:Courier New,monospace;font-size:10px;color:#796e57">'+esc(h.action)+'</p><button class="panel-action" id="recordClue">ADD OBSERVATION TO JOURNAL</button><div class="panel-footer"><span>FIELD NOTE</span><span>WREN / 1998</span></div>');document.getElementById("recordClue").addEventListener("click",function(){addClue(h.action);closePanel();notify("Observation added to your journal.")})}
+function interact(h){currentHotspot=h;playFx("click");if(gameWorld&&h.type!=="door")gameWorld.inspect(h.id);if(state.tutorialActive&&state.tutorialStep===1&&h.id==="log")setTutorialStep(2);if(h.type==="door"){gotoRoom(h.to);return}if(h.type==="evidence"){var ev=evidence.find(function(x){return x.id===(h.evidence||h.id)});if(ev)openEvidence(ev);return}if(h.type==="tuner"){openTuner();return}openPanel("OBJECT INSPECTION",'<div class="panel-stamp">'+rooms[state.room].name.toUpperCase()+' / FIELD OBSERVATION</div><h2>'+esc(h.title)+'</h2><p>'+esc(h.text)+'</p><div class="panel-paperline"></div><p style="font-family:Courier New,monospace;font-size:10px;color:#796e57">'+esc(h.action)+'</p><button class="panel-action" id="recordClue">ADD OBSERVATION TO JOURNAL</button><div class="panel-footer"><span>FIELD NOTE</span><span>WREN / 1998</span></div>');document.getElementById("recordClue").addEventListener("click",function(){addClue(h.action);closePanel();notify("Observation added to your journal.")})}
 function openEvidence(ev){var got=state.collected.includes(ev.id);openPanel("DOCUMENT / "+ev.kind,'<div class="panel-stamp">WREN RADIO · '+ev.stamp+' · '+ev.room.toUpperCase()+'</div><h2>'+esc(ev.name)+'</h2><p style="white-space:pre-line">'+esc(ev.text)+'</p><div class="panel-paperline"></div><div class="panel-stamp">INVESTIGATOR MARGIN</div><p style="font-size:12px;font-style:italic">'+esc(ev.note)+'</p><button class="panel-action" id="collectEvidence" '+(got?'disabled':'')+'>'+(got?'✓ ALREADY IN JOURNAL':'ADD TO EVIDENCE JOURNAL')+'</button><div class="panel-footer"><span>'+ev.kind+'</span><span>'+ev.stamp+'</span></div>');var btn=document.getElementById("collectEvidence");btn.addEventListener("click",function(){if(state.collected.includes(ev.id))return;state.collected.push(ev.id);addClue("Filed: "+ev.name+".");btn.disabled=true;btn.textContent="✓ ADDED TO JOURNAL";renderHUD();notify("Evidence collected.");playFx("collect");if(state.tutorialActive&&state.tutorialStep===2&&ev.id==="log")setTutorialStep(3)})}
-function openTuner(){openPanel("EQUIPMENT / SIGNAL ANALYSIS",'<div class="panel-stamp">WREN / MIXING DESK / CHANNEL 04</div><h2>Find the signal.</h2><p>The receiver is still powered. The dial is set slightly off frequency. A faint signal sits somewhere close to the station ident range.</p><div class="tuner"><div style="font:8px Courier New;letter-spacing:.2em;color:#96a37c;text-align:center;margin-bottom:8px">RECEIVER FREQUENCY</div><div class="tuner-display" id="freqDisplay">90.0 <span style="font-size:10px">MHz</span></div><div class="tuner-controls"><button id="freqDown" aria-label="Decrease frequency">−</button><span>MANUAL TUNING</span><button id="freqUp" aria-label="Increase frequency">+</button></div><button class="panel-action" style="width:100%" id="scanSignal">SCAN FREQUENCY</button></div><p id="tunerResult" style="font:10px Courier New;color:#6d705c">TUNE IN SMALL STEPS. THE SIGNAL IS WEAK.</p><div class="panel-footer"><span>CHANNEL 04</span><span>ANALOG RECEIVER</span></div>');var d=document.getElementById("freqDisplay");function setFreq(v){state.frequency=Math.max(88,Math.min(108,Math.round(v*10)/10));d.innerHTML=state.frequency.toFixed(1)+' <span style="font-size:10px">MHz</span>';save()}document.getElementById("freqDown").addEventListener("click",function(){setFreq(state.frequency-.1)});document.getElementById("freqUp").addEventListener("click",function(){setFreq(state.frequency+.1)});document.getElementById("scanSignal").addEventListener("click",function(){var result=document.getElementById("tunerResult");if(Math.abs(state.frequency-91.4)<.001){result.textContent="SIGNAL LOCKED. A CALIBRATION TONE IS RECORDED ON THE REEL-TO-REEL MACHINE.";result.style.color="#4d6c46";if(!state.clues.includes("Receiver locked at 91.4 MHz. A calibration tone is present on the reel recording."))addClue("Receiver locked at 91.4 MHz. A calibration tone is present on the reel recording.");notify("Signal found — inspect the tape machine.");}else{result.textContent=state.frequency<91.4?"STATIC. THE SIGNAL IS HIGHER.":"STATIC. THE SIGNAL IS LOWER.";result.style.color="#9b654d"}})}
+function openTuner(){openPanel("EQUIPMENT / SIGNAL ANALYSIS",'<div class="panel-stamp">WREN / MIXING DESK / CHANNEL 04</div><h2>Find the signal.</h2><p>The receiver is still powered. The dial is set slightly off frequency. A faint signal sits somewhere close to the station ident range.</p><div class="tuner"><div style="font:8px Courier New;letter-spacing:.2em;color:#96a37c;text-align:center;margin-bottom:8px">RECEIVER FREQUENCY</div><div class="tuner-display" id="freqDisplay">90.0 <span style="font-size:10px">MHz</span></div><div class="tuner-controls"><button id="freqDown" aria-label="Decrease frequency">−</button><span>MANUAL TUNING</span><button id="freqUp" aria-label="Increase frequency">+</button></div><button class="panel-action" style="width:100%" id="scanSignal">SCAN FREQUENCY</button></div><p id="tunerResult" style="font:10px Courier New;color:#6d705c">TUNE IN SMALL STEPS. THE SIGNAL IS WEAK.</p><div class="panel-footer"><span>CHANNEL 04</span><span>ANALOG RECEIVER</span></div>');var d=document.getElementById("freqDisplay");if(gameWorld)gameWorld.setFrequency(state.frequency);function setFreq(v){state.frequency=Math.max(88,Math.min(108,Math.round(v*10)/10));d.innerHTML=state.frequency.toFixed(1)+' <span style="font-size:10px">MHz</span>';if(gameWorld)gameWorld.setFrequency(state.frequency);save()}document.getElementById("freqDown").addEventListener("click",function(){setFreq(state.frequency-.1)});document.getElementById("freqUp").addEventListener("click",function(){setFreq(state.frequency+.1)});document.getElementById("scanSignal").addEventListener("click",function(){var result=document.getElementById("tunerResult");if(Math.abs(state.frequency-91.4)<.001){if(gameWorld)gameWorld.setSignalLocked(true);result.textContent="SIGNAL LOCKED. A CALIBRATION TONE IS RECORDED ON THE REEL-TO-REEL MACHINE.";result.style.color="#4d6c46";if(!state.clues.includes("Receiver locked at 91.4 MHz. A calibration tone is present on the reel recording."))addClue("Receiver locked at 91.4 MHz. A calibration tone is present on the reel recording.");notify("Signal found — inspect the tape machine.");}else{if(gameWorld)gameWorld.setSignalLocked(false);result.textContent=state.frequency<91.4?"STATIC. THE SIGNAL IS HIGHER.":"STATIC. THE SIGNAL IS LOWER.";result.style.color="#9b654d"}})}
 function openPanel(kicker,html){var p=document.getElementById("interactionPanel");document.getElementById("panelKicker").textContent=kicker;document.getElementById("panelContent").innerHTML=html;p.classList.add("open")}
-function closePanel(){document.getElementById("interactionPanel").classList.remove("open")}
+function closePanel(){document.getElementById("interactionPanel").classList.remove("open");if(gameWorld)gameWorld.clearFocus()}
 function openDrawer(kind){var backdrop=document.getElementById("drawerBackdrop"),drawer=document.getElementById("drawer"),title=document.getElementById("drawerTitle"),kicker=document.getElementById("drawerKicker"),body=document.getElementById("drawerBody");backdrop.classList.add("open");drawer.classList.add("open");if(kind==="journal"){kicker.textContent="PERSONAL FIELD RECORD";title.textContent="Evidence journal";renderJournal(body)}else if(kind==="map"){kicker.textContent="WREN RADIO / FLOOR PLAN";title.textContent="Move through the station";renderMap(body)}else if(kind==="case"){kicker.textContent="CASE FILE / 001";title.textContent="The Last Broadcast";renderCase(body)}else if(kind==="timeline"){kicker.textContent="EVENT CHRONOLOGY / 14 OCTOBER 1998";title.textContent="The night in order";renderTimelineDrawer(body)}if(state.tutorialActive&&kind==="map"&&state.tutorialStep===3)setTutorialStep(4);if(state.tutorialActive&&kind==="journal"&&state.tutorialStep===5)setTutorialStep(6)}
 function closeDrawer(){document.getElementById("drawerBackdrop").classList.remove("open");document.getElementById("drawer").classList.remove("open")}
 function renderJournal(body){if(!state.collected.length){body.innerHTML='<div class="empty-inventory">NO RECORDS FILED YET.<br><br>Explore the room. Click the glowing objects to inspect them. Documents can be filed here for later review.</div>';return}var linkMarkup='<div class="link-editor"><h3>Connect two records</h3><p>Choose two documents, then write what they reveal together. Your connections stay in this notebook.</p>'+state.collected.map(function(id){var ev=evidence.find(function(x){return x.id===id});return '<button class="evidence-item link-selector '+(selected.includes(id)?"selected":"")+'" data-link-id="'+ev.id+'"><span class="evidence-icon">'+ev.symbol+'</span><span><strong>'+esc(ev.name)+'</strong><small>'+(selected.includes(id)?"SELECTED":"TAP TO SELECT")+'</small></span></button>'}).join("")+'<textarea id="linkReason" style="width:100%;min-height:75px;margin-top:8px;background:#111a14;color:#e3ddca;border:1px solid #465346;padding:10px;font:11px/1.5 Georgia,serif" placeholder="Why do these two records belong together?"></textarea><button class="panel-action link-save" id="saveLink" '+(selected.length!==2?"disabled":"")+ '>LINK SELECTED RECORDS</button></div><div class="rail-heading" style="margin:18px 0 8px">YOUR CONNECTIONS</div>'+(state.connections.length?state.connections.map(function(c){var a=evidence.find(function(x){return x.id===c[0]}),b=evidence.find(function(x){return x.id===c[1]});return '<div class="evidence-detail">'+esc(a.name)+' ↔ '+esc(b.name)+'<br>'+esc(c[2])+'</div>'}).join(""):'<div class="empty-inventory" style="margin-bottom:15px">NO CONNECTIONS YET.</div>');body.innerHTML=state.collected.map(function(id){var ev=evidence.find(function(x){return x.id===id});return'<button class="evidence-item" data-open-evidence="'+ev.id+'"><span class="evidence-icon">'+ev.symbol+'</span><span><strong>'+esc(ev.name)+'</strong><small>'+ev.kind+' · '+ev.stamp+'</small></span></button>'}).join("")+'<div class="evidence-detail">'+state.collected.length+' OF 7 RECORDS RECOVERED<br>CASE STATUS: '+(state.completed?"CLOSED":"OPEN")+'</div><button class="panel-action" id="openDeduction">PREPARE FINAL REPORT</button><div style="margin-top:20px"><div class="rail-heading">PERSONAL NOTES</div><textarea id="journalNotes" style="width:100%;min-height:130px;margin-top:12px;background:#111a14;color:#e3ddca;border:1px solid #465346;padding:12px;font:12px/1.6 Georgia,serif" placeholder="Write down your theory...">'+esc(state.notes)+'</textarea><div style="font:8px Courier New;color:#82907d;margin-top:7px" id="notesSaved">SAVED LOCALLY</div></div>';body.insertAdjacentHTML("beforeend",linkMarkup);body.querySelectorAll("[data-open-evidence]").forEach(function(b){b.addEventListener("click",function(){closeDrawer();openEvidence(evidence.find(function(x){return x.id===b.dataset.openEvidence}))})});var ta=document.getElementById("journalNotes");ta.addEventListener("input",function(){state.notes=ta.value;save();document.getElementById("notesSaved").textContent="SAVED "+new Date().toLocaleTimeString()});document.getElementById("openDeduction").addEventListener("click",function(){closeDrawer();openDeduction()});body.querySelectorAll("[data-link-id]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.linkId;if(selected.includes(id))selected=selected.filter(function(x){return x!==id});else if(selected.length<2)selected.push(id);else selected=[id];renderJournal(body)})});var saveLink=document.getElementById("saveLink");saveLink.addEventListener("click",function(){if(selected.length!==2){notify("Select exactly two records.");return}var reason=document.getElementById("linkReason").value.trim();if(!reason){notify("Write a short reason for this connection.");return}state.connections.push([selected[0],selected[1],reason]);selected=[];save();renderJournal(body);notify("Evidence connection filed.")})}
@@ -594,7 +814,7 @@ document.getElementById("timelineButton").addEventListener("click",function(){op
 document.getElementById("pauseButton").addEventListener("click",function(){pause=!pause;document.getElementById("pauseButton").classList.toggle("active",pause);document.querySelectorAll(".rain,.ambient-layer").forEach(function(x){x.style.animationPlayState=pause?"paused":"running"});syncAudio();notify(pause?"AMBIENCE PAUSED":"AMBIENCE RESTORED")});
 document.getElementById("soundButton").addEventListener("click",toggleSound);document.getElementById("startSound").addEventListener("click",toggleSound);document.getElementById("focusButton").addEventListener("click",toggleFocusMode);document.querySelectorAll(".person-button[data-person]").forEach(function(button){button.addEventListener("click",function(){openPerson(button.dataset.person)})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePanel();closeDrawer()}var typing=e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable);if(typing||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==="j")openDrawer("journal");if(e.key.toLowerCase()==="m")openDrawer("map");if(e.key.toLowerCase()==="t")openDrawer("timeline");if(e.key.toLowerCase()==="f")toggleFocusMode()});
-renderHUD();renderRoom();updateStartScreen();updateSoundButtons();
+renderHUD();renderRoom();updateStartScreen();updateSoundButtons();gameWorld=create3DWorld();if(gameWorld){document.getElementById("roomArt").classList.add("webgl-fallback-hidden");document.getElementById("sceneHint").textContent="DRAG TO LOOK AROUND · SCROLL TO ZOOM · CLICK THE OBJECTS TO INVESTIGATE";}
 document.getElementById("startContinue").addEventListener("click",function(){launchInvestigation(false)});document.getElementById("startNew").addEventListener("click",function(){launchInvestigation(true)});document.getElementById("startHow").addEventListener("click",function(){var help=document.getElementById("startHelp");help.hidden=!help.hidden});document.getElementById("tutorialNext").addEventListener("click",function(){if(!state.tutorialActive)return;var step=tutorialSteps[state.tutorialStep];if(step.mode==="finish")finishTutorial();else if(step.mode==="next")setTutorialStep(state.tutorialStep+1)});document.getElementById("tutorialSkip").addEventListener("click",finishTutorial);
 document.getElementById("sceneViewport").addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,room=document.getElementById("roomArt");room.style.setProperty("--parallax-x",(-x*8).toFixed(1)+"px");room.style.setProperty("--parallax-y",(-y*6).toFixed(1)+"px")});document.getElementById("sceneViewport").addEventListener("pointerleave",function(){var room=document.getElementById("roomArt");room.style.setProperty("--parallax-x","0px");room.style.setProperty("--parallax-y","0px")});
 })();

@@ -19,6 +19,9 @@ The game opens with a cinematic title screen before the player enters WREN Radio
 - Evidence-linked personnel dossiers for Mara Vale, Elias Ward and Niko Bell, accessible from the investigation rail and case file.
 - Cinematic focus mode that expands the investigation scene and can be toggled with F.
 - Four explorable spaces: Control Room, Broadcast Studio, Station Corridor and Transmitter Room.
+- Optional real-time Three.js 3D environments with lit geometry, generated surface textures, shadows, rain, floating dust, animated tape reels and responsive object picking. The CSS scene remains a fallback when WebGL or the CDN library is unavailable.
+- Drag-to-look and scroll-to-zoom camera controls, plus close inspection views that return to the previous room view when the panel closes.
+- The analogue receiver's in-world display and signal lamp react to the saved tuning frequency and successful 91.4 MHz lock.
 - Clickable scene objects with contextual inspections and transitions between rooms.
 - Seven original evidence documents that can be collected and reopened.
 - Manual radio-frequency puzzle.
@@ -40,7 +43,7 @@ User accounts, a remote database, multiplayer, public community, creator tools, 
 
 ## Local preview
 
-The site is a self-contained static application with no runtime package dependencies. Serve the repository root with any static HTTP server, for example:
+The site is a static application. The optional 3D renderer loads Three.js r160 from jsDelivr at runtime; if the library or WebGL is unavailable, the original CSS environment remains available. Serve the repository root with any static HTTP server, for example:
 
 ```bash
 python -m http.server 4173
