@@ -6,26 +6,34 @@ An independent, English-language point-and-click mystery game.
 
 https://echoairgroup.github.io/AFTERDARK/
 
-The site is published with GitHub Pages from the repository root. Pushes to `main` trigger the Pages build and deployment.
+Published with GitHub Pages from the repository root.
 
-## Playable experience: The Last Broadcast
+## Case 001 — The Last Broadcast
 
-The site opens directly inside WREN Radio on the night of 14 October 1998. It is designed as a point-and-click game rather than a marketing landing page.
+The game opens with a cinematic title screen before the player enters WREN Radio on the night of 14 October 1998.
 
+### Game experience
+
+- Cinematic start screen with continue/new investigation and How to Play.
+- First-run guided tutorial that teaches the real game interactions, can be skipped, and can be replayed from the case file.
 - Four explorable spaces: Control Room, Broadcast Studio, Station Corridor and Transmitter Room.
 - Clickable scene objects with contextual inspections and transitions between rooms.
 - Seven original evidence documents that can be collected and reopened.
-- A manual radio tuner puzzle.
+- Manual radio-frequency puzzle.
 - Evidence journal, personal notes and player-created evidence connections.
-- An in-game event timeline, floor map and contextual hint system.
-- Investigation objectives, progress indicators and a final report.
+- In-game timeline, floor map and contextual hints.
+- Investigation objectives, progress indicators and final report.
+- Subtle procedural radio/rain ambience and interaction sounds, started only after a user action, with a sound toggle.
+- Ambient light, dust/rain layers, object animation, parallax and room transitions.
 - Local browser saving for guest players.
 
 All people, organisations, locations and events in the case are fictional.
 
-## Current scope
+## Saving and current scope
 
-Progress is saved in local browser storage on the current device; it does not sync across devices. User accounts, a remote database, multiplayer, public community, creator tools, payments and the additional story cases remain future development phases.
+Progress, audio preferences and tutorial completion are saved in local browser storage on the current device. They do not sync between devices.
+
+User accounts, a remote database, multiplayer, public community, creator tools, payments and additional story cases remain future development phases.
 
 ## Local preview
 
