@@ -494,7 +494,6 @@ button{-webkit-tap-highlight-color:transparent}
  </section>
 </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -734,7 +733,7 @@ window.addEventListener("resize",resize);
 function setRoom(id){
 if(roomId===id)return;
 if(roomGroup){scene.remove(roomGroup);roomGroup.traverse(function(obj){if(obj.geometry)obj.geometry.dispose();if(obj.material&&sharedMaterials.indexOf(obj.material)<0){if(Array.isArray(obj.material))obj.material.forEach(function(m){if(m)m.dispose()});else obj.material.dispose()}})}
-roomId=id;buildRoom(id);baseCamera.set(0,3.9,10.7);baseLook.set(0,2.1,-.8);desiredCamera.copy(baseCamera);desiredLook.copy(baseLook);yaw=0;pitch=0;zoom=0;focused=false;setHover(null);resize();
+roomId=id;buildRoom(id);if(id==="control"&&state.clues.some(function(clue){return clue.indexOf("Receiver locked at 91.4 MHz")===0}))setSignalLocked(true);baseCamera.set(0,3.9,10.7);baseLook.set(0,2.1,-.8);desiredCamera.copy(baseCamera);desiredLook.copy(baseLook);yaw=0;pitch=0;zoom=0;focused=false;setHover(null);resize();
 }
 function inspect(id){var target=hotspotRoots[id];if(!target)return;var p=new T.Vector3();target.getWorldPosition(p);desiredLook.copy(p);desiredCamera.set(p.x,p.y+1.2,p.z+3.25);focused=true}
 function clearFocus(){focused=false;desiredCamera.set(baseCamera.x,baseCamera.y,baseCamera.z+zoom);desiredLook.set(baseLook.x,baseLook.y,baseLook.z);setHover(null)}
@@ -818,7 +817,9 @@ document.getElementById("timelineButton").addEventListener("click",function(){op
 document.getElementById("pauseButton").addEventListener("click",function(){pause=!pause;document.getElementById("pauseButton").classList.toggle("active",pause);document.querySelectorAll(".rain,.ambient-layer").forEach(function(x){x.style.animationPlayState=pause?"paused":"running"});syncAudio();notify(pause?"AMBIENCE PAUSED":"AMBIENCE RESTORED")});
 document.getElementById("soundButton").addEventListener("click",toggleSound);document.getElementById("startSound").addEventListener("click",toggleSound);document.getElementById("focusButton").addEventListener("click",toggleFocusMode);document.querySelectorAll(".person-button[data-person]").forEach(function(button){button.addEventListener("click",function(){openPerson(button.dataset.person)})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePanel();closeDrawer()}var typing=e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable);if(typing||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==="j")openDrawer("journal");if(e.key.toLowerCase()==="m")openDrawer("map");if(e.key.toLowerCase()==="t")openDrawer("timeline");if(e.key.toLowerCase()==="f")toggleFocusMode()});
-renderHUD();renderRoom();updateStartScreen();updateSoundButtons();gameWorld=create3DWorld();if(gameWorld){document.getElementById("roomArt").classList.add("webgl-fallback-hidden");gameWorld.setFrequency(state.frequency);gameWorld.setSignalLocked(state.clues.some(function(clue){return clue.indexOf("Receiver locked at 91.4 MHz")===0}));document.getElementById("sceneHint").textContent="DRAG TO LOOK AROUND · SCROLL TO ZOOM · CLICK THE OBJECTS TO INVESTIGATE";}
+function activate3DWorld(){if(gameWorld)return;gameWorld=create3DWorld();if(gameWorld){document.getElementById("roomArt").classList.add("webgl-fallback-hidden");gameWorld.setFrequency(state.frequency);gameWorld.setSignalLocked(state.clues.some(function(clue){return clue.indexOf("Receiver locked at 91.4 MHz")===0}));document.getElementById("sceneHint").textContent="DRAG TO LOOK AROUND · SCROLL TO ZOOM · CLICK THE OBJECTS TO INVESTIGATE";}}
+function load3DWorld(){if(window.THREE){activate3DWorld();return}var loader=document.createElement("script");loader.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";loader.async=true;loader.onload=activate3DWorld;loader.onerror=function(){document.getElementById("sceneHint").textContent="CLICK THE AMBER MARKERS TO INVESTIGATE · 3D VIEW UNAVAILABLE"};document.head.appendChild(loader)}
+renderHUD();renderRoom();updateStartScreen();updateSoundButtons();load3DWorld();
 document.getElementById("startContinue").addEventListener("click",function(){launchInvestigation(false)});document.getElementById("startNew").addEventListener("click",function(){launchInvestigation(true)});document.getElementById("startHow").addEventListener("click",function(){var help=document.getElementById("startHelp");help.hidden=!help.hidden});document.getElementById("tutorialNext").addEventListener("click",function(){if(!state.tutorialActive)return;var step=tutorialSteps[state.tutorialStep];if(step.mode==="finish")finishTutorial();else if(step.mode==="next")setTutorialStep(state.tutorialStep+1)});document.getElementById("tutorialSkip").addEventListener("click",finishTutorial);
 document.getElementById("sceneViewport").addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,room=document.getElementById("roomArt");room.style.setProperty("--parallax-x",(-x*8).toFixed(1)+"px");room.style.setProperty("--parallax-y",(-y*6).toFixed(1)+"px")});document.getElementById("sceneViewport").addEventListener("pointerleave",function(){var room=document.getElementById("roomArt");room.style.setProperty("--parallax-x","0px");room.style.setProperty("--parallax-y","0px")});
 })();
