@@ -621,7 +621,7 @@ box(roomGroup,13,.18,.18,0,.2,-5.37,mats.trim);box(roomGroup,13,.11,.14,0,1.05,-
 for(var p=-5;p<=5;p+=1.25)if(!((id==="control"||id==="studio")&&p>-4.1&&p<1.0))box(roomGroup,.045,4.9,.05,p,3.1,-5.34,mats.trim);
 box(roomGroup,13,.1,.16,0,6.23,-5.34,mats.trim);
 for(var n=-1;n<=1;n++){box(roomGroup,1.9,.08,.28,n*3,6.3,-1.9,mats.metal);box(roomGroup,1.55,.025,.17,n*3,6.24,-1.9,material(0xdacb9d,{emissive:0x756b48,emissiveIntensity:.35}))}
-if(id==="control"||id==="studio")addWindow();
+if(id==="control")addWindow();
 }
 function addDoor(id,x,z,rotationY){
 var g=hotspot(id,x,1.65,z);if(rotationY)g.rotation.y=rotationY;
@@ -651,7 +651,7 @@ var g=hotspot("clock",4.45,4.35,-5.05);cylinder(g,.47,.47,.16,0,0,0,mats.darkMet
 for(var i=0;i<12;i++){var a=i*Math.PI/6;var tick=box(g,.025,i%3===0?.12:.07,.012,Math.sin(a)*.3,Math.cos(a)*.3,.13,mats.trim);tick.rotation.z=-a}
 var hand=box(g,.025,.27,.018,0,.12,.15,mats.trim);hand.rotation.z=-.2;var minute=box(g,.025,.34,.02,.08,.03,.16,mats.trim);minute.rotation.z=1.25;cylinder(g,.05,.05,.04,0,0,.17,mats.brass,16,true);
 }
-function addSpeaker(x,y,z){var g=hotspot("speaker",x,y,z);box(g,.8,1.35,.35,0,0,0,mats.darkMetal,"monitor cabinet");cylinder(g,.25,.25,.06,0,.12,.21,mats.metal,32,true);cylinder(g,.18,.18,.07,0,.12,.25,mats.black,32,true);cylinder(g,.095,.095,.075,0,-.35,.22,mats.metal,24,true);cylinder(g,.055,.055,.08,0,-.35,.26,mats.black,20,true)}
+function addSpeaker(x,y,z){var g=new T.Group();g.position.set(x,y,z);roomGroup.add(g);box(g,.8,1.35,.35,0,0,0,mats.darkMetal,"monitor cabinet");cylinder(g,.25,.25,.06,0,.12,.21,mats.metal,32,true);cylinder(g,.18,.18,.07,0,.12,.25,mats.black,32,true);cylinder(g,.095,.095,.075,0,-.35,.22,mats.metal,24,true);cylinder(g,.055,.055,.08,0,-.35,.26,mats.black,20,true)}
 function drawFrequency(){
 if(!frequencyCanvas||!frequencyTexture)return;var c=frequencyCanvas,ctx=c.getContext("2d");ctx.fillStyle="#101d15";ctx.fillRect(0,0,c.width,c.height);
 ctx.fillStyle="#a9c49b";ctx.font="bold 30px monospace";ctx.fillText("WREN / RX-04",14,29);ctx.fillStyle="#d4e5bb";ctx.font="bold 62px monospace";ctx.fillText((window.__afterdarkFrequency||90).toFixed(1),15,95);
@@ -670,7 +670,7 @@ var screenMat=new T.MeshBasicMaterial({map:frequencyTexture,side:T.DoubleSide});
 signalLamp=box(console,.15,.075,.08,1.52,.23,.55,mats.red,"signal lock lamp");
 var tape=hotspot("tape",3.5,1.57,-.55);box(tape,1.4,.22,.9,0,0,0,mats.darkMetal,"reel-to-reel deck");box(tape,1.24,.08,.68,0,.13,0,mats.metal,"deck face");
 for(var r=0;r<2;r++){var reel=cylinder(tape,.34,.34,.075,r===0?-.38:.38,.39,-.07,mats.brass,36,true);cylinder(tape,.25,.25,.08,r===0?-.38:.38,.39,-.01,mats.darkMetal,36,true);cylinder(tape,.045,.045,.1,r===0?-.38:.38,.39,.04,mats.paper,18,true);reels.push(reel)}
-box(tape,.55,.09,.045,0,.2,.4,mats.black);var phone=hotspot("phone",1.35,1.56,.3);box(phone,.5,.13,.5,0,0,0,mats.black);box(phone,.38,.12,.08,0,.14,-.11,mats.metal);
+box(tape,.55,.09,.045,0,.2,.4,mats.black);var phone=new T.Group();phone.position.set(1.35,1.56,.3);roomGroup.add(phone);box(phone,.5,.13,.5,0,0,0,mats.black);box(phone,.38,.12,.08,0,.14,-.11,mats.metal);
 }
 function buildStudio(){
 addDoor("doorHall",5.2,-5.12,-.05);addSpeaker(-5.1,3.2,-5.12);addDesk(roomGroup,0,-.8,8.5,1.75,1.42);
@@ -747,7 +747,7 @@ var dust=roomGroup.userData.dust;if(dust){var a=dust.geometry.attributes.positio
 var freeCamera=new T.Vector3(baseCamera.x+Math.sin(yaw)*2.8,baseCamera.y+pitch*2,baseCamera.z+zoom);
 var freeLook=new T.Vector3(baseLook.x+Math.sin(yaw)*3.1,baseLook.y+pitch*2.4,baseLook.z);
 if(!focused){desiredCamera.copy(freeCamera);desiredLook.copy(freeLook)}
-camera.position.lerp(desiredCamera,.075);camera.lookAt(desiredLook);renderer.render(scene,camera)}
+camera.position.lerp(desiredCamera,.075);camera.lookAt(desiredLook);camera.updateMatrixWorld();var markerButtons=document.querySelectorAll(".hotspot");for(var b=0;b<markerButtons.length;b++){var markerId=markerButtons[b].dataset.hotspotId,markerObject=hotspotRoots[markerId];if(!markerObject)continue;var projected=markerObject.getWorldPosition(new T.Vector3()).project(camera);var onScreen=projected.z>-1&&projected.z<1&&Math.abs(projected.x)<1.12&&Math.abs(projected.y)<1.12;if(onScreen){markerButtons[b].style.left=((projected.x+1)*50)+"%";markerButtons[b].style.top=((1-projected.y)*50)+"%";markerButtons[b].style.opacity="1";markerButtons[b].style.pointerEvents="auto"}else{markerButtons[b].style.opacity="0";markerButtons[b].style.pointerEvents="none"}}renderer.render(scene,camera)}
 }
 setRoom(state.room);renderer.render(scene,camera);requestAnimationFrame(frame);
 return{setRoom:setRoom,inspect:inspect,clearFocus:clearFocus,setFrequency:setFrequency,setSignalLocked:setSignalLocked,renderer:renderer,canvas:canvas};

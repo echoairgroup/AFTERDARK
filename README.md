@@ -20,7 +20,7 @@ The game opens with a cinematic title screen before the player enters WREN Radio
 - Cinematic focus mode that expands the investigation scene and can be toggled with F.
 - Four explorable spaces: Control Room, Broadcast Studio, Station Corridor and Transmitter Room.
 - Optional real-time Three.js 3D environments with lit geometry, generated surface textures, shadows, rain, floating dust, animated tape reels and responsive object picking. The CSS scene remains a fallback when WebGL or the CDN library is unavailable.
-- Drag-to-look and scroll-to-zoom camera controls, plus close inspection views that return to the previous room view when the panel closes.
+- Drag-to-look and scroll-to-zoom camera controls, plus close inspection views that return to the previous room view when the panel closes. Investigation markers are projected from the real 3D object positions and follow the camera.
 - The analogue receiver's in-world display and signal lamp react to the saved tuning frequency and successful 91.4 MHz lock.
 - Clickable scene objects with contextual inspections and transitions between rooms.
 - Seven original evidence documents that can be collected and reopened.
