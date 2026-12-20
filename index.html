@@ -172,6 +172,183 @@
 @media(max-width:680px){.start-screen{padding:18px 18px 16px}.start-top{align-items:flex-start}.start-classification{font-size:7px;max-width:140px}.start-main{display:block;margin:auto 0}.start-title{font-size:clamp(43px,13vw,74px);letter-spacing:-.09em}.start-case-title{font-size:30px;margin:16px 0 9px}.start-description{font-size:12px;max-width:360px}.start-side{display:none}.start-actions{margin-top:22px;display:grid;grid-template-columns:1fr 1fr}.start-action.primary{grid-column:1/-1}.start-footer{font-size:7px;line-height:1.6;align-items:flex-start}.tutorial-card{bottom:68px;padding:14px 15px}.tutorial-card h2{font-size:21px}.tutorial-card p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.room,.room .window .rain:before,.room .tape-machine .reel,.ambient-layer:before,.ambient-layer:after{animation:none!important;transition:none!important}}
 
+/* AFTERDARK / visual direction: analogue broadcast archive, late-night field investigation */
+:root{--bg:#0b100d;--panel:#121a15;--panel2:#1a241d;--line:#354239;--text:#eee8d9;--muted:#a3aa9b;--amber:#c69a5e;--amber2:#e8c58e;--green:#a4b99b;--mono:"Courier New",monospace;--serif:Georgia,"Times New Roman",serif}
+button{-webkit-tap-highlight-color:transparent}
+.topbar{height:64px;padding:0 24px;background:linear-gradient(90deg,#0b110d 0%,#111a14 48%,#0b110d 100%);border-bottom:1px solid #3d493e;box-shadow:0 8px 26px #0008}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#b08b5b66 23%,#b08b5b66 77%,transparent)}
+.brand-mark{border-color:#a48252;color:#e4c28e;background:#171c15;transform:none;box-shadow:inset 0 0 0 3px #a4825214}
+.brand-title{font-size:13px;letter-spacing:.25em}.brand-sub{color:#8e9a8b;letter-spacing:.18em}
+.case-identity strong{font-size:10px;letter-spacing:.19em;color:#e0d0b1}.case-identity span{color:#899487}
+.top-actions{gap:6px}.icon-btn{width:36px;height:36px;border-radius:3px;border-color:#374438;background:#141d17;color:#b9c0b3;box-shadow:inset 0 1px #ffffff08}
+.icon-btn:hover,.icon-btn.active{background:#28291e;border-color:#b08a55;color:#f0d19f}
+.game-layout{grid-template-columns:224px minmax(0,1fr) 236px}
+.rail{padding:22px 18px;background:linear-gradient(180deg,#121a15 0%,#0e1511 100%)}
+.rail.left{border-right-color:#344036}.rail.right{border-left-color:#344036}
+.rail-kicker{color:#c19b68;font-size:8px;letter-spacing:.2em}
+.mission-title{font-size:23px;line-height:1.04;letter-spacing:-.025em;margin:12px 0 10px;color:#f0e9d8}
+.mission-copy{font:11px/1.75 Georgia,serif;color:#aab2a4}
+.objective{position:relative;background:linear-gradient(145deg,#1d2920,#151e18);border:1px solid #465447;padding:14px 13px;margin:19px 0 15px;box-shadow:inset 2px 0 #c39b63,0 8px 20px #0002}
+.objective:after{content:"";position:absolute;right:10px;top:10px;width:5px;height:5px;border-radius:50%;background:#a4b99b;box-shadow:0 0 9px #a4b99b88}
+.objective-label{font-size:8px;letter-spacing:.19em;color:#d0aa73}
+.objective strong{font-size:14px;line-height:1.35;margin:9px 0 6px}.objective p{font-size:10px;line-height:1.65;color:#a9b2a5}
+.mini-progress{height:2px;background:#3a473b}.mini-progress span{background:linear-gradient(90deg,#967044,#e2bf87)}
+.rail-section{margin-top:22px}.rail-heading{font-size:8px;letter-spacing:.18em;color:#a3ad9f;padding-bottom:10px;border-bottom-color:#344137}
+.rail-row{gap:10px;padding:10px 0;border-bottom-color:#2b372e;color:#c0c6b8;font-size:10px}
+.rail-row .glyph{width:25px;height:25px;border-color:#485648;background:#18231b;color:#d5b17b}.rail-row small{color:#879285;font-size:8px}
+.person-button{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #2b372e;cursor:pointer;transition:background .18s,border-color .18s,padding .18s}
+.person-button:hover,.person-button:focus-visible{background:#1b281f;border-bottom-color:#98784c;padding-left:7px}
+.person-button .person-arrow{margin-left:auto;color:#cfaa73;opacity:0;transform:translateX(-4px);transition:.18s}
+.person-button:hover .person-arrow,.person-button:focus-visible .person-arrow{opacity:1;transform:none}
+.rail-bottom{border-top-color:#354137;color:#899386;font-size:8px;line-height:1.8}
+.center-stage{background:#090e0b}.scene-viewport{background:#0b100d}
+.scene-bar{left:25px;right:25px;top:21px}.scene-title small{font-size:8px;letter-spacing:.22em;color:#dfb97f}
+.scene-title strong{font-size:27px;letter-spacing:-.02em;color:#f2ead8}
+.scene-coord{padding:7px 10px;border:1px solid #d5c49a30;background:#0a100dc9;color:#c4cbbd;font-size:8px;line-height:1.65}
+.room{background:#232b24}
+.room:after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.105;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");background-size:180px 180px}
+.ceiling{background:linear-gradient(180deg,#0a100c 0%,#202820 65%,#343a30 100%);border-bottom-color:#131a14;box-shadow:0 12px 26px #0009}
+.wall{background-image:linear-gradient(105deg,#111a1455 0%,transparent 24%,#d1d5b30a 48%,transparent 72%,#05090755 100%),repeating-linear-gradient(90deg,transparent 0 96px,#090f0b4a 97px,#78816c19 100px,#11191322 102px),linear-gradient(180deg,#384337 0%,#30392f 47%,#252e27 100%);box-shadow:inset 0 18px 34px #0008,inset 0 -18px 30px #0007}
+.wall:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 34% 26%,#dfc99a12,transparent 44%),linear-gradient(90deg,transparent 4%,#bac3a70a 4.1%,transparent 4.4%,transparent 96%,#bac3a70a 96.2%,transparent 96.6%)}
+.wall:after{background:repeating-linear-gradient(0deg,transparent 0 78px,#080d0a3b 79px 81px,#b0b99a09 82px 83px)}
+.floor{background:linear-gradient(180deg,#151b15 0%,transparent 18%),repeating-linear-gradient(0deg,#29261f 0 3px,#393326 4px 5px,#211f1a 6px 31px),repeating-linear-gradient(90deg,transparent 0 150px,#090d0b48 151px 153px,transparent 154px 300px),linear-gradient(90deg,#151b16,#554633 48%,#171d17);box-shadow:inset 0 23px 34px #0009,0 -8px 24px #0005}
+.floor:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 12%,#d9c18b09 38%,transparent 57%),linear-gradient(0deg,#0b100d66,transparent 45%)}
+.window{border:11px solid #111914;outline:1px solid #77816b66;background:linear-gradient(180deg,#111e29 0%,#2b3a43 54%,#121a1e 100%);box-shadow:0 0 0 3px #0b100d,0 0 44px #9db3b72c,0 18px 32px #000c}
+.window:before{background:linear-gradient(105deg,#ffffff0a 0 18%,transparent 19% 73%,#d6e0d20a 74% 76%,transparent 77%),repeating-linear-gradient(110deg,transparent 0 43px,#aec2d025 44px 46px,transparent 48px 89px),linear-gradient(180deg,transparent 24%,#10181b 100%)}
+.window .moon{width:41px;height:41px;background:radial-gradient(circle at 34% 32%,#eee5c9,#c4c0aa 55%,#7f887a 100%);box-shadow:0 0 28px #d8d1b588,0 0 86px #cbd4c044}
+.window .rain{opacity:.68}
+.sound-panel{border:5px solid #121812;box-shadow:inset 0 0 0 1px #9da58a20,0 12px 22px #0009}
+.clock{border-color:#363d32;box-shadow:0 0 0 3px #101511,0 10px 20px #000b}
+.desk{background:linear-gradient(180deg,#806344 0%,#463323 9%,#271e16 15%,#4c3826 76%,#241c15 100%);box-shadow:0 24px 40px #000c,inset 0 1px #d2ae7b66}
+.desk:after{content:"";position:absolute;inset:12px 2% 0;background:repeating-linear-gradient(0deg,transparent 0 8px,#0b0d0a19 9px 10px,transparent 11px 22px);opacity:.7;pointer-events:none}
+.mixer{border-color:#0c100d;background:linear-gradient(145deg,#586155,#242c25 48%,#111713);box-shadow:0 12px 20px #000c,inset 0 1px #b4bb9b4a}
+.knobs i{width:12px;height:12px;background:radial-gradient(circle at 30% 26%,#f0e6ca,#747865 54%,#20261f 75%);box-shadow:0 2px 3px #000,inset 0 0 0 1px #111}
+.tape-machine{border-color:#0b100c;background:linear-gradient(145deg,#707866,#292f29 53%,#121814);box-shadow:0 10px 20px #000c,inset 0 1px #b5bd9d66}
+.reel{box-shadow:inset 0 0 0 7px #737d6c,0 0 0 1px #a9ae8e66}
+.room-stamp{background:#1c261fdb;border-color:#ac8b5a;color:#e6c58e;box-shadow:0 5px 13px #0007}
+.rack{border-color:#0b100c;background:linear-gradient(90deg,#0c1510,#566050 12%,#202a23 16%,#303b31 80%,#0b120d);box-shadow:0 18px 32px #000b,inset 0 0 0 2px #71806a}
+.rack-unit{box-shadow:inset 0 0 12px #000,0 1px #8c977b22}
+.patch-panel{border-color:#101712;box-shadow:0 12px 22px #000b,inset 0 0 0 1px #75816a55}
+.studio-window{border:12px solid #131a15;outline:1px solid #78816a77;box-shadow:0 0 0 3px #0b100d,0 0 38px #adbbc13b,0 12px 28px #000b}
+.studio-window:after{letter-spacing:.22em;font-size:13px;padding:7px 14px}
+.script-paper{box-shadow:0 9px 17px #000b,0 0 0 1px #eee2c044}
+.noticeboard{background:#695a40;border-color:#121a14;box-shadow:0 12px 22px #000b}
+.hall-door{border-color:#111811;box-shadow:inset 0 0 0 2px #88765366,0 14px 25px #000b}
+.scene-vignette{z-index:5}
+.light-spill{opacity:.72;background:radial-gradient(ellipse at 25% 35%,#d6b36a4a,transparent 68%),linear-gradient(105deg,#d9ba7910,transparent 55%);filter:blur(24px)}
+.ambient-layer{z-index:4;opacity:.5}
+.hotspot{width:35px;height:35px;border-color:#f0d4a3;background:#101711d9;color:#f0d5a5;box-shadow:0 0 0 4px #d1a55c20,0 5px 18px #000b,inset 0 0 8px #f4d59b18}
+.hotspot:before{border-color:#ecd0a277;animation-duration:3.2s}
+.hotspot:after{inset:5px;border-color:#ecd0a34a}
+.hotspot:hover,.hotspot:focus-visible{background:#e2bb7b;color:#16160f;box-shadow:0 0 0 7px #d1a55c2b,0 0 30px #d2a35c77}
+.hotspot-label{font-size:8px;letter-spacing:.13em;background:#0b100df2;border-color:#927b55;box-shadow:0 7px 20px #0009}
+.scene-hint{border-color:#6b725d;background:#0b120ed9;color:#d1d2c2;box-shadow:0 8px 24px #0009;font-size:8px;letter-spacing:.14em}
+.interaction-panel{border:1px solid #f5ebd2;box-shadow:0 24px 80px #000d,0 0 0 1px #0b100d88}
+.interaction-panel.open{animation:panelArrive .22s ease-out}
+@keyframes panelArrive{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.drawer{background:linear-gradient(180deg,#18221b,#101711);border-right-color:#647058;box-shadow:28px 0 80px #000b}
+.drawer-head{padding:23px 24px;border-bottom-color:#3a473b}.drawer-head small{color:#d0a66d}
+.drawer-head h2{color:#f0e7d5;font-size:27px}.drawer-body{padding:22px 23px}
+.drawer-close{border-color:#52604f;background:#18221b;color:#e6decf}
+.drawer-close:hover{border-color:#c49a61;color:#f2d5a2}
+.bottom-bar{height:67px;padding:0 22px;background:linear-gradient(90deg,#0e1510,#131b15 50%,#0e1510);border-top:1px solid #3b473b;box-shadow:0 -8px 24px #0005}
+.inventory-label{font-size:8px;letter-spacing:.2em;color:#c2a171}.inventory-slots{gap:7px}
+.slot{width:40px;height:42px;border-color:#435044;background:#151e17;color:#909d8f}
+.slot.filled{border-color:#927548;background:linear-gradient(145deg,#29271e,#171d17);color:#e2c18b}
+.slot:hover{border-color:#e0bc83;background:#282c20}.slot span{font-size:7px;letter-spacing:.12em}
+.bottom-tool{padding:10px 12px;color:#abb4a5;border-color:#3d493e}
+.bottom-tool:hover{background:#1e2b20;border-color:#92774d;color:#e9cd9f}.bottom-tool .tool-glyph{color:#d0aa72}
+.bottom-divider{background:#3a473c}
+.toast{border-color:#94784d;background:#121a14;color:#e9dfca;box-shadow:0 10px 30px #000b}
+.start-screen{padding:clamp(24px,4vw,48px) clamp(24px,6.5vw,96px);background:radial-gradient(ellipse at 73% 48%,#1d2c2370 0%,transparent 43%),linear-gradient(90deg,#070c09f5 0%,#0a110de8 39%,#0a110d85 100%),linear-gradient(0deg,#070b08ed 0%,transparent 48%,#070b0885 100%)}
+.start-screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 3px,#e6dcc00a 4px,transparent 5px 7px);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 82%,transparent)}
+.start-top,.start-main,.start-footer{z-index:2}
+.start-main{grid-template-columns:minmax(0,1.15fr) minmax(270px,.58fr);align-items:center;gap:clamp(38px,8vw,130px);max-width:1280px}
+.start-copy{max-width:700px}
+.start-eyebrow{margin-bottom:13px;font-size:8px;letter-spacing:.23em;color:#d7b27a}
+.start-signal{max-width:370px;margin:0 0 24px;padding:10px 13px 9px;border:1px solid #75816a55;background:linear-gradient(90deg,#111a14e8,#101710b8);box-shadow:inset 0 1px #ffffff08,0 8px 26px #0005}
+.signal-meta,.signal-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font:7px var(--mono);letter-spacing:.15em;color:#a5ae9e}
+.signal-meta strong{font-weight:normal;color:#d4bd94}
+.signal-wave{height:32px;display:flex;align-items:center;justify-content:space-between;gap:3px;overflow:hidden;padding:0 2px}
+.signal-wave i{display:block;width:3px;flex:1;max-width:5px;height:var(--bar,35%);background:linear-gradient(180deg,#e1c08b,#987548);opacity:.8;transform-origin:center;animation:signalDrift var(--speed,1.8s) ease-in-out infinite alternate}
+.signal-wave i:nth-child(3n){--bar:76%;--speed:1.25s}.signal-wave i:nth-child(4n){--bar:27%;--speed:2.1s}
+.signal-wave i:nth-child(5n){--bar:92%;--speed:1.55s}.signal-wave i:nth-child(7n){--bar:48%;--speed:1.9s}
+.signal-wave i:nth-child(2n){--bar:58%;--speed:1.4s}
+.signal-foot{padding-top:7px;border-top:1px solid #65715c33;color:#838f80}
+.signal-foot b{color:#c36e54;font-size:9px;animation:signalPulse 1.8s ease-in-out infinite}
+@keyframes signalDrift{from{transform:scaleY(.5);opacity:.48}to{transform:scaleY(1.05);opacity:.94}}
+@keyframes signalPulse{50%{opacity:.35}}
+.start-title{font-size:clamp(54px,8.8vw,116px);letter-spacing:-.1em;line-height:.9;color:#f0eadc;text-shadow:0 8px 44px #000}
+.start-title span{color:#d8aa6d}
+.start-case-title{font-size:clamp(30px,4.2vw,49px);color:#e8d9bd;margin:20px 0 13px}
+.start-description{font-size:14px;line-height:1.85;color:#c0c4b8;max-width:500px}
+.start-side{max-width:360px;justify-self:end;width:100%;border:1px solid #6c755d77;border-left:1px solid #6c755d77;background:linear-gradient(145deg,#101912e8,#0b110de8);padding:25px 26px;box-shadow:0 25px 70px #0008,inset 0 1px #ffffff0a}
+.start-side .side-kicker{letter-spacing:.22em;color:#d7b47c}
+.start-side h3{font-size:25px;line-height:1.24;color:#eee5d3;margin:13px 0}
+.start-side p{font-size:12px;line-height:1.8;color:#adb6a8;margin-bottom:20px}
+.start-side .side-row{padding:11px 0;font-size:8px;border-top-color:#7a846e44}
+.start-side .side-row strong{color:#dfc495}
+.start-actions{gap:10px;margin-top:31px}
+.start-action{min-height:47px;border-color:#63705f;background:#111a14e6;padding:0 19px;font-size:9px;letter-spacing:.13em}
+.start-action.primary{background:#c59b62;border-color:#c59b62;color:#17170f;box-shadow:0 5px 20px #0004}
+.start-action.primary:hover{background:#e0bd85;box-shadow:0 8px 25px #0007}
+.start-help{border-color:#7b846d;background:#0c130eef;box-shadow:0 15px 40px #000a}
+.start-footer{border-top-color:#78816c4a;color:#929b8c}.start-footer .live{color:#d2ae76}
+.tutorial-card{width:min(470px,calc(100% - 28px));border-color:#f5ead0;background:linear-gradient(145deg,#f0e7d4,#d6c9ac);box-shadow:0 28px 90px #000d;padding:20px 22px 17px}
+.tutorial-head{font-size:8px;letter-spacing:.19em}.tutorial-card h2{font-size:27px;letter-spacing:-.02em}
+.tutorial-card p{font-size:13px;line-height:1.72}.tutorial-next{padding:11px 16px;background:#354331;border-color:#354331}
+.tutorial-next:hover{background:#4b5c43}
+.scene-viewport .hotspot:focus-visible{outline:2px solid #f5d69f;outline-offset:7px}
+.person-dossier{color:#d9ddcf}
+.person-dossier-top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.person-monogram{width:58px;height:58px;flex:none;display:grid;place-items:center;border:1px solid #8e754e;background:linear-gradient(145deg,#32382c,#171f19);color:#e4c18b;font:29px Georgia,serif;box-shadow:inset 0 0 0 4px #d6b37b0b}
+.person-classification{font:8px var(--mono);letter-spacing:.14em;color:#c8a16b}
+.person-dossier-top h3{font:25px Georgia,serif;font-weight:normal;margin:6px 0 2px;color:#f0e8d6}
+.person-dossier-top p{font:10px var(--mono);margin:0;color:#9da99a;letter-spacing:.09em}
+.person-dossier-rule{height:1px;background:linear-gradient(90deg,#9c8157aa,transparent);margin:17px 0}
+.person-section-label,.person-record-heading{font:8px var(--mono);letter-spacing:.17em;color:#c7a16d}
+.person-profile-copy{font:12px/1.8 Georgia,serif;color:#c1c8b9;margin:8px 0 18px}
+.person-record-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:25px 0 11px}
+.person-record-heading strong{font-weight:normal;color:#899686;font-size:7px;white-space:nowrap}
+.person-record{width:100%;display:flex;align-items:center;gap:10px;margin-bottom:7px;padding:10px;border:1px solid #3d4a3d;background:#172119;color:#d9dfd0;text-align:left}
+.person-record.recovered{border-color:#78815c;background:linear-gradient(100deg,#263126,#19231b)}
+.person-record.recovered:hover{border-color:#c39b63;background:#2d382a}
+.person-record.locked{opacity:.55;cursor:not-allowed}
+.person-record-symbol{width:29px;height:32px;display:grid;place-items:center;background:#d3c5a5;color:#38362a;font:13px Georgia,serif}
+.person-record-copy{display:block;min-width:0;flex:1}
+.person-record-copy strong{display:block;font:11px Georgia,serif;font-weight:normal;color:#e8e4d6}
+.person-record-copy small{display:block;margin-top:4px;font:7px var(--mono);letter-spacing:.05em;color:#929e8e}
+.person-record-state{font:7px var(--mono);letter-spacing:.08em;color:#bda174;white-space:nowrap}
+.person-dossier-foot{margin-top:20px;padding-top:12px;border-top:1px solid #3a4639;color:#829080;font:7px/1.7 var(--mono);letter-spacing:.06em}
+.case-person-grid{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0 18px}
+.case-person{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%;padding:10px;border:1px solid #3d4a3d;background:#18231b;color:#e5e0d1;text-align:left}
+.case-person:hover{border-color:#b58d57;background:#222d23}
+.case-person>span{grid-row:1/3;width:30px;height:30px;display:grid;place-items:center;border:1px solid #69735d;color:#d1ae77;font:15px Georgia,serif}
+.case-person strong{font:12px Georgia,serif;font-weight:normal}.case-person small{font:7px var(--mono);letter-spacing:.12em;color:#96a091}
+#game.focus-mode .game-layout{grid-template-columns:0 minmax(0,1fr) 0}
+#game.focus-mode .rail{width:0;min-width:0;padding:0;border:0;opacity:0;overflow:hidden;pointer-events:none;transition:opacity .2s}
+#game.focus-mode .center-stage{box-shadow:0 0 0 1px #6c644c33}
+#game.focus-mode .scene-bar{left:34px;right:34px;top:28px}
+#game.focus-mode .scene-title strong{font-size:31px}
+#game.focus-mode .bottom-bar{padding-left:28px;padding-right:28px}
+@media(max-width:1050px){.game-layout{grid-template-columns:198px minmax(0,1fr) 205px}.rail{padding:18px 13px}.topbar{padding:0 16px}}
+@media(max-width:760px){
+ .game-layout{display:block}.rail{display:none}.center-stage{height:100%;width:100%}
+ .topbar{height:55px;padding:0 10px}.brand{min-width:0}.brand-title{font-size:11px}.brand-sub{font-size:7px}
+ .case-identity{max-width:40%;white-space:nowrap}.case-identity strong{font-size:8px}.case-identity span{font-size:7px}
+ .top-actions{gap:4px}.icon-btn{width:31px;height:31px;font-size:14px}
+ .scene-bar{left:13px;right:13px;top:13px}.scene-title strong{font-size:20px}
+ .bottom-bar{height:61px;padding:0 8px;gap:7px}.inventory-slots{gap:4px}.slot{width:33px;height:37px}.bottom-tool{padding:8px 8px}
+ .start-main{display:block}.start-side{display:none}
+}
+@media(max-width:430px){
+ #focusButton,#hintButton{display:none}.case-identity{display:none}.top-actions .icon-btn:nth-child(4){display:none}
+ .bottom-tool{padding:8px 6px}.scene-hint{white-space:normal;text-align:center;width:85%}
+ .interaction-panel{max-height:calc(100% - 68px)}.start-actions{grid-template-columns:1fr 1fr}
+ .start-action.primary{grid-column:1/-1}.start-footer{font-size:6px;gap:8px}.start-footer span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){.start-signal .signal-wave i,.signal-foot b,.room:after{animation:none!important}.person-button,.person-arrow,.icon-btn{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -180,6 +357,7 @@
   <div class="brand"><div class="brand-mark">A</div><div><div class="brand-title">AFTERDARK</div><div class="brand-sub">INTERACTIVE INVESTIGATION</div></div></div>
   <div class="case-identity"><strong>CASE 001 — THE LAST BROADCAST</strong><span>WREN RADIO · 14 OCTOBER 1998</span></div>
   <div class="top-actions">
+   <button class="icon-btn" id="focusButton" title="Cinematic view (F)" aria-label="Toggle cinematic view" aria-pressed="false">◉</button>
    <button class="icon-btn" id="caseButton" title="Case file" aria-label="Case file">▤</button>
    <button class="icon-btn" id="mapButton" title="Floor plan" aria-label="Floor plan">⌖</button>
    <button class="icon-btn" id="timelineButton" title="Timeline" aria-label="Timeline">◷</button>
@@ -201,9 +379,9 @@
     <div class="rail-row"><span class="glyph">◷</span><span>Timeline<small>8 events on file</small></span><span class="tick">·</span></div>
    </div>
    <div class="rail-section"><div class="rail-heading"><span>KNOWN PERSONS</span><span>03</span></div>
-    <div class="rail-row"><span class="glyph">M</span><span>Mara Vale<small>Broadcast engineer</small></span></div>
-    <div class="rail-row"><span class="glyph">E</span><span>Elias Ward<small>Presenter</small></span></div>
-    <div class="rail-row"><span class="glyph">N</span><span>Niko Bell<small>Night producer</small></span></div>
+    <button type="button" class="rail-row person-button" data-person="mara" aria-label="Open Mara Vale dossier"><span class="glyph">M</span><span>Mara Vale<small>Broadcast engineer</small></span><span class="person-arrow">↗</span></button>
+    <button type="button" class="rail-row person-button" data-person="elias" aria-label="Open Elias Ward dossier"><span class="glyph">E</span><span>Elias Ward<small>Presenter</small></span><span class="person-arrow">↗</span></button>
+    <button type="button" class="rail-row person-button" data-person="niko" aria-label="Open Niko Bell dossier"><span class="glyph">N</span><span>Niko Bell<small>Night producer</small></span><span class="person-arrow">↗</span></button>
    </div>
    <div class="rail-bottom">NORTHBRIDGE, ENGLAND<br>51°30'26.4"N · 00°07'39.2"W<br><span style="color:#b48d58">LOCAL TIME 23:17</span></div>
   </aside>
@@ -259,6 +437,11 @@
  <div class="start-main">
   <div class="start-copy">
    <div class="start-eyebrow">CASE FILE 001 &nbsp; / &nbsp; THE UNKNOWN IS WAITING</div>
+   <div class="start-signal" aria-label="WREN incoming signal monitor">
+    <div class="signal-meta"><span>INCOMING CARRIER / 01</span><strong>UNIDENTIFIED</strong></div>
+    <div class="signal-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="signal-foot"><span>WREN MONITOR / CHANNEL 04</span><span>LINE OPEN <b>●</b></span></div>
+   </div>
    <h1 class="start-title">AFTERDARK<span>.</span></h1>
    <h2 class="start-case-title">The Last Broadcast</h2>
    <p class="start-description">At 23:17, a voice came through the radio after the station had signed off. The transmitter was meant to be silent. The records say nothing happened. You have been asked to find out why.</p>
@@ -308,6 +491,11 @@ var evidence=[
 {id:"memo",name:"Niko Bell · closing memo",kind:"PRODUCER'S MEMO",room:"studio",symbol:"▤",stamp:"22:48",text:"“Main studio closed at 22:45. No further programme transmissions are authorised.” A second line reads: “Engineering team responsible for equipment handover; backup chain remains available until final technical check.”",note:"Closing the main studio did not mean the backup system had been disconnected."},
 {id:"audio",name:"Recovered transmission · transcript",kind:"AUDIO TRANSCRIPT",room:"control",symbol:"♫",stamp:"23:17",text:"The recording begins with the station ident used in WREN's old emergency continuity tests. A pause follows, then a calm voice says: “We are still here.” The tape ends with a short calibration tone also referenced in Mara Vale's engineering notes.",note:"The calibration tone links the transmission to the engineering test, rather than the live programme."}
 ];
+var personProfiles={
+mara:{name:"Mara Vale",role:"Broadcast engineer",classification:"ENGINEERING / STAFF CARD 04",summary:"Mara maintained WREN Radio's transmitter chain and backup equipment. The closing-shift paperwork places her in charge of the final technical handover.",caseNote:"The engineering request names Mara as the person who asked for a last backup-chain check. The access register and transmission records are the most relevant material when assessing her role.",records:["log","access","maintenance","audio"]},
+elias:{name:"Elias Ward",role:"Presenter",classification:"PROGRAMME / FINAL SIGN-OFF",summary:"Elias presented WREN's final scheduled programme. His statement says he completed the sign-off and left the station before the unexplained transmission.",caseNote:"The recorded exit time can be compared with the programme rundown and the recovered transmission. A statement is a lead to test, not proof on its own.",records:["statement","schedule","audio"]},
+niko:{name:"Niko Bell",role:"Night producer",classification:"PRODUCTION / CLOSING SHIFT",summary:"Niko managed the final programme rundown and the station's closing paperwork. His memo distinguishes the closed main studio from the engineering equipment that remained available.",caseNote:"The producer's memo and signed running order establish what was authorised publicly, and what was left to the engineering team.",records:["schedule","memo","maintenance"]}
+};
 var rooms={
 control:{name:"Control Room",eyebrow:"WREN RADIO / LEVEL 01",coord:"NIGHT SHIFT<br>23:17:42",hotspots:[
 {id:"clock",x:84,y:31,icon:"◷",label:"WALL CLOCK",title:"The stopped clock",text:"The clock is frozen at 23:17. The minute hand has stopped, but the second hand is still trembling slightly.",action:"A time worth remembering: 23:17.",type:"clue"},
@@ -336,10 +524,10 @@ transmitter:{name:"Transmitter Room",eyebrow:"WREN RADIO / LEVEL 04",coord:"REST
 ]}
 };
 var sceneMarkup={
-control:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="sound-panel left"></div><div class="sound-panel right"></div><div class="window"><div class="moon"></div><div class="window-line"></div><div class="rain"></div></div><div class="clock"><span class="clock-center"></span></div><div class="room-stamp">WREN / CONTROL</div><div class="door"></div><div class="speaker"></div><div class="floor"></div><div class="desk-leg a"></div><div class="desk-leg b"></div><div class="desk"></div><div class="paper"></div><div class="lamp"></div><div class="mixer"><div class="knobs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="faders"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="tape-machine"><div class="reel one"></div><div class="reel two"></div><div class="tape-window"></div></div><div class="desk-phone"></div><div class="scene-vignette"></div>',
-transmitter:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="floor"></div><div class="door" style="left:3%;right:auto;width:13%"></div><div class="rack"><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div></div><div class="patch-panel"></div><div class="clipboard"></div><div class="scene-vignette"></div>',
-studio:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="sound-panel left"></div><div class="sound-panel right"></div><div class="studio-window"></div><div class="floor"></div><div class="script-desk"></div><div class="mic-stand"></div><div class="mic-base"></div><div class="script-paper"></div><div class="room-stamp" style="right:8%;top:28%">STUDIO B / ON AIR</div><div class="scene-vignette"></div>',
-hall:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="floor"></div><div class="hall-door one"></div><div class="hall-door two"></div><div class="noticeboard"></div><div class="access-panel"></div><div class="scene-vignette"></div>'
+control:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="sound-panel left"></div><div class="sound-panel right"></div><div class="window"><div class="moon"></div><div class="window-line"></div><div class="rain"></div></div><div class="clock"><span class="clock-center"></span></div><div class="room-stamp">WREN / CONTROL</div><div class="door"></div><div class="speaker"></div><div class="floor"></div><div class="desk-leg a"></div><div class="desk-leg b"></div><div class="desk"></div><div class="paper"></div><div class="lamp"></div><div class="mixer"><div class="knobs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="faders"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="tape-machine"><div class="reel one"></div><div class="reel two"></div><div class="tape-window"></div></div><div class="desk-phone"></div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>',
+transmitter:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="floor"></div><div class="door" style="left:3%;right:auto;width:13%"></div><div class="rack"><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div><div class="rack-unit"></div></div><div class="patch-panel"></div><div class="clipboard"></div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>',
+studio:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="sound-panel left"></div><div class="sound-panel right"></div><div class="studio-window"></div><div class="floor"></div><div class="script-desk"></div><div class="mic-stand"></div><div class="mic-base"></div><div class="script-paper"></div><div class="room-stamp" style="right:8%;top:28%">STUDIO B / ON AIR</div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>',
+hall:'<div class="ceiling"></div><div class="air-duct"></div><div class="wall"></div><div class="floor"></div><div class="hall-door one"></div><div class="hall-door two"></div><div class="noticeboard"></div><div class="access-panel"></div><div class="light-spill"></div><div class="ambient-layer"></div><div class="scene-vignette"></div>'
 };
 function fresh(){return{room:"control",collected:[],connections:[],completed:false,notes:"",frequency:90.0,visited:["control"],clues:[],hints:0,started:false,tutorialActive:false,tutorialCompleted:false,tutorialStep:0,soundEnabled:true}}
 function load(){try{var s=JSON.parse(localStorage.getItem(STORE)||"null");if(!s||!Array.isArray(s.collected))return fresh();var saved=Object.assign(fresh(),s);saved.started=s.started===true||saved.collected.length>0||saved.completed||saved.visited.length>1;return saved}catch(e){return fresh()}}
@@ -368,7 +556,22 @@ function closeDrawer(){document.getElementById("drawerBackdrop").classList.remov
 function renderJournal(body){if(!state.collected.length){body.innerHTML='<div class="empty-inventory">NO RECORDS FILED YET.<br><br>Explore the room. Click the glowing objects to inspect them. Documents can be filed here for later review.</div>';return}var linkMarkup='<div class="link-editor"><h3>Connect two records</h3><p>Choose two documents, then write what they reveal together. Your connections stay in this notebook.</p>'+state.collected.map(function(id){var ev=evidence.find(function(x){return x.id===id});return '<button class="evidence-item link-selector '+(selected.includes(id)?"selected":"")+'" data-link-id="'+ev.id+'"><span class="evidence-icon">'+ev.symbol+'</span><span><strong>'+esc(ev.name)+'</strong><small>'+(selected.includes(id)?"SELECTED":"TAP TO SELECT")+'</small></span></button>'}).join("")+'<textarea id="linkReason" style="width:100%;min-height:75px;margin-top:8px;background:#111a14;color:#e3ddca;border:1px solid #465346;padding:10px;font:11px/1.5 Georgia,serif" placeholder="Why do these two records belong together?"></textarea><button class="panel-action link-save" id="saveLink" '+(selected.length!==2?"disabled":"")+ '>LINK SELECTED RECORDS</button></div><div class="rail-heading" style="margin:18px 0 8px">YOUR CONNECTIONS</div>'+(state.connections.length?state.connections.map(function(c){var a=evidence.find(function(x){return x.id===c[0]}),b=evidence.find(function(x){return x.id===c[1]});return '<div class="evidence-detail">'+esc(a.name)+' ↔ '+esc(b.name)+'<br>'+esc(c[2])+'</div>'}).join(""):'<div class="empty-inventory" style="margin-bottom:15px">NO CONNECTIONS YET.</div>');body.innerHTML=state.collected.map(function(id){var ev=evidence.find(function(x){return x.id===id});return'<button class="evidence-item" data-open-evidence="'+ev.id+'"><span class="evidence-icon">'+ev.symbol+'</span><span><strong>'+esc(ev.name)+'</strong><small>'+ev.kind+' · '+ev.stamp+'</small></span></button>'}).join("")+'<div class="evidence-detail">'+state.collected.length+' OF 7 RECORDS RECOVERED<br>CASE STATUS: '+(state.completed?"CLOSED":"OPEN")+'</div><button class="panel-action" id="openDeduction">PREPARE FINAL REPORT</button><div style="margin-top:20px"><div class="rail-heading">PERSONAL NOTES</div><textarea id="journalNotes" style="width:100%;min-height:130px;margin-top:12px;background:#111a14;color:#e3ddca;border:1px solid #465346;padding:12px;font:12px/1.6 Georgia,serif" placeholder="Write down your theory...">'+esc(state.notes)+'</textarea><div style="font:8px Courier New;color:#82907d;margin-top:7px" id="notesSaved">SAVED LOCALLY</div></div>';body.insertAdjacentHTML("beforeend",linkMarkup);body.querySelectorAll("[data-open-evidence]").forEach(function(b){b.addEventListener("click",function(){closeDrawer();openEvidence(evidence.find(function(x){return x.id===b.dataset.openEvidence}))})});var ta=document.getElementById("journalNotes");ta.addEventListener("input",function(){state.notes=ta.value;save();document.getElementById("notesSaved").textContent="SAVED "+new Date().toLocaleTimeString()});document.getElementById("openDeduction").addEventListener("click",function(){closeDrawer();openDeduction()});body.querySelectorAll("[data-link-id]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.linkId;if(selected.includes(id))selected=selected.filter(function(x){return x!==id});else if(selected.length<2)selected.push(id);else selected=[id];renderJournal(body)})});var saveLink=document.getElementById("saveLink");saveLink.addEventListener("click",function(){if(selected.length!==2){notify("Select exactly two records.");return}var reason=document.getElementById("linkReason").value.trim();if(!reason){notify("Write a short reason for this connection.");return}state.connections.push([selected[0],selected[1],reason]);selected=[];save();renderJournal(body);notify("Evidence connection filed.")})}
 function renderMap(body){body.innerHTML='<div class="map-grid">'+Object.keys(rooms).map(function(id){return'<button class="map-room '+(state.room===id?"current":"")+'" data-room="'+id+'"><strong>'+rooms[id].name+'</strong><small>'+rooms[id].eyebrow+'</small></button>'}).join("")+'</div><div class="evidence-detail" style="margin-top:16px">CURRENT LOCATION / '+rooms[state.room].name.toUpperCase()+'<br>AREAS VISITED / '+state.visited.length+' OF 4</div><p style="color:#97a190;font:10px/1.7 Courier New">The station is quiet. Some doors are unlocked; the transmitter room is restricted to engineering staff.</p>';body.querySelectorAll("[data-room]").forEach(function(b){b.addEventListener("click",function(){gotoRoom(b.dataset.room)})})}
 function renderTimelineDrawer(body){var events=[["18:40","Backup-system test requested","Mara Vale records a final technical check after programme close."],["22:45","Main studio closes","The main studio closes. The backup chain remains available."],["22:58","Final programme ends","The final programme reaches its scheduled close."],["23:00","Station sign-off","Elias Ward ends the final scheduled programme."],["23:07","Elias Ward exits","The front-door register records the presenter leaving."],["23:11","Engineering access","Mara Vale enters the transmitter room."],["23:17","Unscheduled transmission","The engineering copy records a 42-second station ident."],["23:24","Engineering access ends","The transmitter room access record closes."]];body.innerHTML=events.map(function(ev){return '<div class="timeline-entry"><time>'+ev[0]+'</time><div><strong>'+ev[1]+'</strong><p>'+ev[2]+'</p></div></div>'}).join("")+'<div class="evidence-detail" style="margin-top:16px">The timeline is a working chronology. Compare each time with the original documents before drawing a conclusion.</div>'}
-function renderCase(body){body.innerHTML='<div class="evidence-detail">NORTHBRIDGE, ENGLAND · 14 OCTOBER 1998<br>INCIDENT WINDOW / 23:00–23:30<br>CASE STATUS / '+(state.completed?"RESOLVED":"ACTIVE")+'</div><h3 style="font:22px Georgia,serif;font-weight:normal;color:#e9e0cd">The incident</h3><p style="color:#b6bdaf;font:12px/1.8 Georgia,serif">At 23:17, a short broadcast was heard after WREN Radio&#39;s final programme. The public log contains no record. The main transmitter was supposedly shut down. Three members of the night team gave statements that do not fully align.</p><h3 style="font:18px Georgia,serif;font-weight:normal;color:#e9e0cd;margin-top:24px">People of interest</h3><div class="evidence-detail">MARA VALE / BROADCAST ENGINEER<br>Responsible for transmitter maintenance.</div><div class="evidence-detail">ELIAS WARD / PRESENTER<br>Hosted the final scheduled programme.</div><div class="evidence-detail">NIKO BELL / NIGHT PRODUCER<br>Managed the studio schedule and final paperwork.</div><p style="color:#a0a494;font:10px/1.7 Courier New">TASK / ESTABLISH WHO MADE THE TRANSMISSION, WHAT THE RECORDS CAN PROVE, AND WHY THE PUBLIC LOG IS INCOMPLETE.</p><button class="panel-action" id="caseContinue">RETURN TO INVESTIGATION</button><button class="panel-action" id="replayTutorial" style="margin-top:10px">REPLAY FIELD TUTORIAL</button>';document.getElementById("caseContinue").addEventListener("click",closeDrawer);document.getElementById("replayTutorial").addEventListener("click",function(){closeDrawer();beginTutorial()})}
+function renderCase(body){body.innerHTML='<div class="evidence-detail">NORTHBRIDGE, ENGLAND · 14 OCTOBER 1998<br>INCIDENT WINDOW / 23:00–23:30<br>CASE STATUS / '+(state.completed?"RESOLVED":"ACTIVE")+'</div><h3 style="font:22px Georgia,serif;font-weight:normal;color:#e9e0cd">The incident</h3><p style="color:#b6bdaf;font:12px/1.8 Georgia,serif">At 23:17, a short broadcast was heard after WREN Radio&#39;s final programme. The public log contains no record. The main transmitter was supposedly shut down. Three members of the night team gave statements that do not fully align.</p><h3 style="font:18px Georgia,serif;font-weight:normal;color:#e9e0cd;margin-top:24px">People of interest</h3><div class="case-person-grid"><button type="button" class="case-person" data-case-person="mara"><span>M</span><strong>Mara Vale</strong><small>BROADCAST ENGINEER</small></button><button type="button" class="case-person" data-case-person="elias"><span>E</span><strong>Elias Ward</strong><small>PRESENTER</small></button><button type="button" class="case-person" data-case-person="niko"><span>N</span><strong>Niko Bell</strong><small>NIGHT PRODUCER</small></button></div><p style="color:#a0a494;font:10px/1.7 Courier New">TASK / ESTABLISH WHO MADE THE TRANSMISSION, WHAT THE RECORDS CAN PROVE, AND WHY THE PUBLIC LOG IS INCOMPLETE.</p><button class="panel-action" id="caseContinue">RETURN TO INVESTIGATION</button><button class="panel-action" id="replayTutorial" style="margin-top:10px">REPLAY FIELD TUTORIAL</button>';body.querySelectorAll("[data-case-person]").forEach(function(button){button.addEventListener("click",function(){openPerson(button.dataset.casePerson)})});document.getElementById("caseContinue").addEventListener("click",closeDrawer);document.getElementById("replayTutorial").addEventListener("click",function(){closeDrawer();beginTutorial()})}
+function openPerson(id){
+var person=personProfiles[id];if(!person)return;
+var backdrop=document.getElementById("drawerBackdrop"),drawer=document.getElementById("drawer"),body=document.getElementById("drawerBody");
+document.getElementById("drawerKicker").textContent="PERSON OF INTEREST / PERSONNEL FILE";
+document.getElementById("drawerTitle").textContent=person.name;
+backdrop.classList.add("open");drawer.classList.add("open");
+var records=person.records.map(function(recordId){
+var ev=evidence.find(function(item){return item.id===recordId});if(!ev)return "";
+var recovered=state.collected.includes(recordId);
+return '<button type="button" class="person-record '+(recovered?"recovered":"locked")+'" data-person-record="'+ev.id+'" '+(recovered?"":"disabled")+'><span class="person-record-symbol">'+(recovered?ev.symbol:"—")+'</span><span class="person-record-copy"><strong>'+esc(ev.name)+'</strong><small>'+ev.kind+' · '+ev.stamp+'</small></span><span class="person-record-state">'+(recovered?"OPEN FILE":"NOT RECOVERED")+'</span></button>';
+}).join("");
+var recoveredCount=person.records.filter(function(recordId){return state.collected.includes(recordId)}).length;
+body.innerHTML='<div class="person-dossier"><div class="person-dossier-top"><span class="person-monogram">'+person.name.charAt(0)+'</span><div><div class="person-classification">'+esc(person.classification)+'</div><h3>'+esc(person.name)+'</h3><p>'+esc(person.role)+'</p></div></div><div class="person-dossier-rule"></div><div class="person-section-label">BACKGROUND</div><p class="person-profile-copy">'+esc(person.summary)+'</p><div class="person-section-label">INVESTIGATION NOTE</div><p class="person-profile-copy">'+esc(person.caseNote)+'</p><div class="person-record-heading"><span>RELATED CASE RECORDS</span><strong>'+recoveredCount+' / '+person.records.length+' RECOVERED</strong></div>'+records+'<div class="person-dossier-foot">PERSONNEL INFORMATION IS COMPILED FROM THE WREN CASE FILE. UNVERIFIED DETAILS ARE NOT TREATED AS FACT.</div></div>';
+body.querySelectorAll("[data-person-record]").forEach(function(button){button.addEventListener("click",function(){var ev=evidence.find(function(item){return item.id===button.dataset.personRecord});if(!ev||!state.collected.includes(ev.id))return;closeDrawer();openEvidence(ev)})});
+}
 function openDeduction(){openPanel("CASE CONCLUSION / SUBMISSION",'<div class="panel-stamp">FINAL REPORT / WREN RADIO</div><h2>What happened at 23:17?</h2><p>Use the recovered evidence to identify who carried out the transmission and why. You need at least three filed records before submitting.</p><div style="margin:15px 0"><div class="panel-stamp">RESPONSIBLE PERSON</div><select id="answerPerson" style="width:100%;padding:10px;margin-top:7px;background:#2c3129;color:#eee2cb;border:1px solid #85795e"><option value="">Select person…</option><option value="mara">Mara Vale — Broadcast engineer</option><option value="elias">Elias Ward — Presenter</option><option value="niko">Niko Bell — Night producer</option></select></div><div style="margin:15px 0"><div class="panel-stamp">MOST LIKELY EXPLANATION</div><select id="answerReason" style="width:100%;padding:10px;margin-top:7px;background:#2c3129;color:#eee2cb;border:1px solid #85795e"><option value="">Select explanation…</option><option value="test">A final backup-system test was carried out after sign-off.</option><option value="prank">The presenter recorded a private joke.</option><option value="replay">A faulty studio clock triggered an accidental replay.</option></select></div><button class="panel-action" id="submitDeduction">SUBMIT FINAL REPORT</button><div id="deductionResult" style="font:10px/1.7 Courier New;margin-top:13px;color:#5a5e50"></div>');document.getElementById("submitDeduction").addEventListener("click",function(){var person=document.getElementById("answerPerson").value,reason=document.getElementById("answerReason").value,res=document.getElementById("deductionResult");if(state.collected.length<3){res.textContent="RECOVER AT LEAST THREE RECORDS FIRST.";return}if(!person||!reason){res.textContent="COMPLETE BOTH FIELDS BEFORE SUBMITTING.";return}if(person==="mara"&&reason==="test"){state.completed=true;save();res.style.color="#425d3f";res.innerHTML="<strong>CASE RESOLVED / REPORT ACCEPTED</strong><br><br>Mara Vale carried out a final backup-system test using the engineering chain. The test was kept off the public running order to avoid confusion during the station's closing night. The transmission was real; the public log was incomplete.<br><br>All available evidence has been filed. The night at WREN can finally be closed.";addClue("CASE RESOLVED. Mara Vale performed the final backup-system test.");notify("Investigation complete.");}else{res.style.color="#885744";res.textContent="THE RECORDS DO NOT SUPPORT THIS CONCLUSION. REVIEW THE ACCESS REGISTER, ENGINEERING REQUEST AND AUDIO TRANSCRIPT."}})}
 function renderHUD(){var count=state.collected.length,progress=count/7*100;document.getElementById("leftCount").textContent=count+" / 7";document.getElementById("leftRecords").textContent=count?count+" records recovered":"Nothing collected yet";document.getElementById("leftConnections").textContent=state.connections.length?state.connections.length+" links established":"No links established";document.getElementById("recordsTick").textContent=count?"✓":"";document.getElementById("connectionsTick").textContent=state.connections.length?"✓":"";document.getElementById("rightEvidence").textContent=String(count).padStart(2,"0");document.getElementById("rightProgress").style.width=progress+"%";document.getElementById("objectiveProgress").style.width=progress+"%";document.getElementById("inventorySlots").innerHTML=state.collected.slice(-5).map(function(id){var e=evidence.find(function(x){return x.id===id});return'<button class="slot filled" data-slot="'+id+'" title="'+esc(e.name)+'">'+e.symbol+'<span>'+e.id.toUpperCase()+'</span></button>'}).join("")+Array.from({length:Math.max(0,4-Math.min(state.collected.length,4))},function(){return'<button class="slot" data-empty="true" title="Empty evidence slot">—</button>'}).join("");document.querySelectorAll("[data-slot]").forEach(function(b){b.addEventListener("click",function(){openEvidence(evidence.find(function(x){return x.id===b.dataset.slot}))})});var objectives=state.completed?["CASE RESOLVED","The investigation is complete. You can revisit rooms and review your evidence."]:count===7?["Prepare your final report","All seven records have been recovered. Compare the evidence and submit your conclusion."]:count>=3?["Build your final theory","You have enough records to submit a conclusion, or keep searching for the full picture."]:count>0?["Find the remaining records","Search the other rooms and compare what the staff records say."]:["Search the control room","Find something that explains the 23:17 transmission."];document.getElementById("objectiveTitle").textContent=objectives[0];document.getElementById("objectiveCopy").textContent=objectives[1]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -383,13 +586,14 @@ function initAudio(){if(audioContext){if(audioContext.state==="suspended")audioC
 function syncAudio(){if(!audioContext||!audioMaster)return;if(audioContext.state==="suspended")audioContext.resume().catch(function(){});audioMaster.gain.setTargetAtTime(state.soundEnabled && !pause ? 0.32 : 0,audioContext.currentTime,.3);updateSoundButtons()}
 function playFx(kind){if(!state.soundEnabled||!audioContext||!audioMaster||pause)return;try{var osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;var profile=kind==="collect"?[740,.12]:kind==="door"?[150,.18]:kind==="open"?[310,.15]:[kind==="click"?460:270,.06];osc.type=kind==="door"?"triangle":"sine";osc.frequency.setValueAtTime(profile[0],now);if(kind==="collect")osc.frequency.exponentialRampToValueAtTime(1120,now+.12);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="collect"?.07:.025,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+profile[1]);osc.connect(gain);gain.connect(audioMaster);osc.start(now);osc.stop(now+profile[1]+.02)}catch(e){}}
 function toggleSound(){state.soundEnabled=!state.soundEnabled;if(state.soundEnabled)initAudio();syncAudio();save();updateSoundButtons();notify(state.soundEnabled?"AMBIENCE ENABLED":"SOUND MUTED")}
+function toggleFocusMode(){var game=document.getElementById("game"),button=document.getElementById("focusButton"),enabled=!game.classList.contains("focus-mode");game.classList.toggle("focus-mode",enabled);button.classList.toggle("active",enabled);button.setAttribute("aria-pressed",enabled?"true":"false");button.title=enabled?"Exit cinematic view (F)":"Cinematic view (F)";notify(enabled?"CINEMATIC VIEW ENABLED":"FULL INVESTIGATION VIEW");}
 function updateSoundButtons(){var label=state.soundEnabled?"SOUND: ON":"SOUND: OFF";var start=document.getElementById("startSound"),button=document.getElementById("soundButton");if(start)start.textContent=label;if(button){button.textContent=state.soundEnabled?"♫":"♪";button.classList.toggle("active",state.soundEnabled);button.title=state.soundEnabled?"Mute ambience":"Enable ambience"}}
 
 document.getElementById("panelClose").addEventListener("click",closePanel);document.getElementById("drawerClose").addEventListener("click",closeDrawer);document.getElementById("drawerBackdrop").addEventListener("click",closeDrawer);
 document.getElementById("timelineButton").addEventListener("click",function(){openDrawer("timeline")});document.getElementById("hintButton").addEventListener("click",function(){var hints={control:"The paper log on the desk and the receiver are worth a closer look. The reel machine may tell you whether the signal was live or recorded.",studio:"Compare the presenter statement with the signed running order. The producer left a separate memo on the desk.",hall:"The card reader and the night-shift noticeboard can help establish who had access to the transmitter room.",transmitter:"Look for the maintenance clipboard and compare its code with the label on the transmitter rack."};openPanel("FIELD HINT / "+rooms[state.room].name.toUpperCase(),'<div class="panel-stamp">A SMALL NUDGE — NOT THE ANSWER</div><h2>Look a little closer.</h2><p>'+hints[state.room]+'</p><div class="panel-footer"><span>INVESTIGATOR SUPPORT</span><span>NO SPOILERS</span></div>')});document.getElementById("journalButton").addEventListener("click",function(){openDrawer("journal")});document.getElementById("bottomJournal").addEventListener("click",function(){openDrawer("journal")});document.getElementById("mapButton").addEventListener("click",function(){openDrawer("map")});document.getElementById("bottomMap").addEventListener("click",function(){openDrawer("map")});document.getElementById("caseButton").addEventListener("click",function(){openDrawer("case")});document.getElementById("bottomCase").addEventListener("click",function(){openDrawer("case")});
 document.getElementById("pauseButton").addEventListener("click",function(){pause=!pause;document.getElementById("pauseButton").classList.toggle("active",pause);document.querySelectorAll(".rain,.ambient-layer").forEach(function(x){x.style.animationPlayState=pause?"paused":"running"});syncAudio();notify(pause?"AMBIENCE PAUSED":"AMBIENCE RESTORED")});
-document.getElementById("soundButton").addEventListener("click",toggleSound);document.getElementById("startSound").addEventListener("click",toggleSound);
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePanel();closeDrawer()}if(e.key.toLowerCase()==="j"&&!e.ctrlKey&&!e.metaKey)openDrawer("journal");if(e.key.toLowerCase()==="m"&&!e.ctrlKey&&!e.metaKey)openDrawer("map");if(e.key.toLowerCase()==="t"&&!e.ctrlKey&&!e.metaKey)openDrawer("timeline")});
+document.getElementById("soundButton").addEventListener("click",toggleSound);document.getElementById("startSound").addEventListener("click",toggleSound);document.getElementById("focusButton").addEventListener("click",toggleFocusMode);document.querySelectorAll(".person-button[data-person]").forEach(function(button){button.addEventListener("click",function(){openPerson(button.dataset.person)})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePanel();closeDrawer()}var typing=e.target&&(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable);if(typing||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==="j")openDrawer("journal");if(e.key.toLowerCase()==="m")openDrawer("map");if(e.key.toLowerCase()==="t")openDrawer("timeline");if(e.key.toLowerCase()==="f")toggleFocusMode()});
 renderHUD();renderRoom();updateStartScreen();updateSoundButtons();
 document.getElementById("startContinue").addEventListener("click",function(){launchInvestigation(false)});document.getElementById("startNew").addEventListener("click",function(){launchInvestigation(true)});document.getElementById("startHow").addEventListener("click",function(){var help=document.getElementById("startHelp");help.hidden=!help.hidden});document.getElementById("tutorialNext").addEventListener("click",function(){if(!state.tutorialActive)return;var step=tutorialSteps[state.tutorialStep];if(step.mode==="finish")finishTutorial();else if(step.mode==="next")setTutorialStep(state.tutorialStep+1)});document.getElementById("tutorialSkip").addEventListener("click",finishTutorial);
 document.getElementById("sceneViewport").addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var r=this.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,room=document.getElementById("roomArt");room.style.setProperty("--parallax-x",(-x*8).toFixed(1)+"px");room.style.setProperty("--parallax-y",(-y*6).toFixed(1)+"px")});document.getElementById("sceneViewport").addEventListener("pointerleave",function(){var room=document.getElementById("roomArt");room.style.setProperty("--parallax-x","0px");room.style.setProperty("--parallax-y","0px")});

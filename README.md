@@ -16,6 +16,8 @@ The game opens with a cinematic title screen before the player enters WREN Radio
 
 - Cinematic start screen with continue/new investigation and How to Play.
 - First-run guided tutorial that teaches the real game interactions, can be skipped, and can be replayed from the case file.
+- Evidence-linked personnel dossiers for Mara Vale, Elias Ward and Niko Bell, accessible from the investigation rail and case file.
+- Cinematic focus mode that expands the investigation scene and can be toggled with F.
 - Four explorable spaces: Control Room, Broadcast Studio, Station Corridor and Transmitter Room.
 - Clickable scene objects with contextual inspections and transitions between rooms.
 - Seven original evidence documents that can be collected and reopened.
@@ -24,7 +26,8 @@ The game opens with a cinematic title screen before the player enters WREN Radio
 - In-game timeline, floor map and contextual hints.
 - Investigation objectives, progress indicators and final report.
 - Subtle procedural radio/rain ambience and interaction sounds, started only after a user action, with a sound toggle.
-- Ambient light, dust/rain layers, object animation, parallax and room transitions.
+- Ambient light, dust/rain layers, object animation, parallax and room transitions. Shared atmosphere layers are restored on every room change.
+- Refined interface styling, an analogue signal monitor on the title screen, and improved room material lighting and texture.
 - Local browser saving for guest players.
 
 All people, organisations, locations and events in the case are fictional.
