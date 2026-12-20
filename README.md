@@ -24,6 +24,10 @@ The game opens with a cinematic title screen before the player enters WREN Radio
 - The analogue receiver's in-world display and signal lamp react to the saved tuning frequency and successful 91.4 MHz lock.
 - Clickable scene objects with contextual inspections and transitions between rooms.
 - Seven original evidence documents that can be collected and reopened.
+- Persistent field observations retained in the journal instead of disappearing after five entries.
+- A rebuilt investigator's journal with evidence, observations, personal theory notes and saved evidence connections.
+- A two-thread deduction system: the access register must be connected to the maintenance request, and the engineering log must be connected to the recovered audio before the final report can be accepted.
+- A restrained editorial UI system and additional authored 3D props (CRT workstation, office chair, desk mug and acoustic treatment).
 - Manual radio-frequency puzzle.
 - Evidence journal, personal notes and player-created evidence connections.
 - In-game timeline, floor map and contextual hints.
