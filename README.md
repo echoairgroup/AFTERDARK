@@ -1,36 +1,35 @@
 # AFTERDARK — The Mystery Universe
 
-An independent, English-language interactive mystery website.
+An independent, English-language point-and-click mystery game.
 
-## Live website
+## Website
 
 https://echoairgroup.github.io/AFTERDARK/
 
-The site is published directly from the repository root with GitHub Pages. Every push to `main` triggers the Pages build and deployment.
+The site is published with GitHub Pages from the repository root. Pushes to `main` trigger the Pages build and deployment.
 
-## Current experience
+## Playable experience: The Last Broadcast
 
-- Responsive AFTERDARK homepage and navigation.
-- Case Files library with one playable investigation: **The Last Broadcast**.
-- Seven original evidence records and document views.
-- Evidence collection and a personal archive.
-- Investigation timeline.
-- Connection board for linking collected records with personal reasoning.
-- Private investigation notes saved automatically.
-- Final report with evidence-count gate and deterministic answer validation.
-- The Dispatch weekly-style observation challenge.
-- Investigator desk with local progress statistics.
-- Local browser progress for guest investigators; no account required in this first release.
+The site opens directly inside WREN Radio on the night of 14 October 1998. It is designed as a point-and-click game rather than a marketing landing page.
 
-## Local progress and current scope
-
-Progress is stored in the browser's local storage on the current device. It does not synchronise between devices. Accounts, a remote database, multiplayer, public community, payments and the Case Creator are planned future phases. Cases marked as in development are not playable yet.
+- Four explorable spaces: Control Room, Broadcast Studio, Station Corridor and Transmitter Room.
+- Clickable scene objects with contextual inspections and transitions between rooms.
+- Seven original evidence documents that can be collected and reopened.
+- A manual radio tuner puzzle.
+- Evidence journal, personal notes and player-created evidence connections.
+- An in-game event timeline, floor map and contextual hint system.
+- Investigation objectives, progress indicators and a final report.
+- Local browser saving for guest players.
 
 All people, organisations, locations and events in the case are fictional.
 
-## Development
+## Current scope
 
-The current release is a self-contained static website in `index.html`. It has no build step or runtime package dependencies. It can be previewed with any static HTTP server, for example:
+Progress is saved in local browser storage on the current device; it does not sync across devices. User accounts, a remote database, multiplayer, public community, creator tools, payments and the additional story cases remain future development phases.
+
+## Local preview
+
+The site is a self-contained static application with no runtime package dependencies. Serve the repository root with any static HTTP server, for example:
 
 ```bash
 python -m http.server 4173
